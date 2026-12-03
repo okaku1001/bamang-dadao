@@ -1,5 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 28" fill="none" aria-hidden="true">
-  <circle cx="8" cy="5" r="3.2" fill="#3c564e"/>
-  <rect x="7" y="8.5" width="2" height="16" rx="0.6" fill="#3c564e"/>
-  <rect x="5" y="25" width="6" height="1.4" rx="0.4" fill="#3c564e"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 40" fill="#3c564e" aria-hidden="true">
+  <!-- 小石灯：屋顶、灯室（留窗）、灯柱、两层台座 -->
+  <path d="M2.2 11.2 L12 3.6 L21.8 11.2 H2.2Z"/>
+  <rect x="3.2" y="10.4" width="17.6" height="1.5"/>
+  <path fill-rule="evenodd" d="M6.2 11.9 h11.6 v11.2 H6.2 Z M10 15 h4 v5 h-4 Z"/>
+  <rect x="11" y="23.1" width="2" height="10.2"/>
+  <rect x="8.2" y="33.1" width="7.6" height="1.8"/>
+  <rect x="6" y="35.1" width="12" height="2.2"/>
 </svg>

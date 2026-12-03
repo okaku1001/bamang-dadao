@@ -46,3 +46,11 @@ description: 这座站为什么存在，公开页用什么、不用什么，以�
 ## 阅读时可以留下的
 
 文章页提供目录、阅读进度、划线和回到上次读到的位置。这些记录只保存在你自己的浏览器里，本站不设账户，也不收集笔记内容。
+
+## 肖像来源
+
+首页的巴菲特肖像，取自 1947 年华盛顿 Woodrow Wilson High School 毕业年鉴第 42 页。作者 / 出版者为该校。Wikimedia Commons 标注：因 1931–1977 年间在美国发表、且无版权声明，进入公有领域（PD-US-no-notice）。文件页：[Warren Buffett's Senior Yearbook photo.jpg](https://commons.wikimedia.org/wiki/File:Warren_Buffett%27s_Senior_Yearbook_photo.jpg)。本站只从 Commons 官方原图取用，展示时略作裁边与影调，没有放大成海报，也没有从其他转载网站另抓。
+
+查理·芒格一侧没有使用青年肖像。网上常见的年轻年鉴照，版权属于 Seth Poppel / Yearbook Library，本站不用。Wikimedia 上可自由使用的芒格照片并非年轻时期，也不拿来冒充。这一侧以文字名牌与巴菲特的档案肖像对照。
+
+段永平的肖像第一期不用。

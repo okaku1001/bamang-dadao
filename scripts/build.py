@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -14,6 +15,7 @@ STATIC = ROOT / "static"
 DOCS = ROOT / "docs"
 
 SITE_ORIGIN = "https://okaku1001.github.io/bamang-dadao"
+ASSET_Q = ""
 
 
 def read(path: Path) -> str:
@@ -209,9 +211,9 @@ def render_base(
   <title>{escape(title)}</title>
   <meta name="description" content="{escape(description)}">
   <link rel="canonical" href="{escape(canonical)}">
-  <link rel="stylesheet" href="{p}assets/css/site.css">
-  <link rel="icon" href="{p}assets/img/lamp.svg" type="image/svg+xml">
-  <meta name="theme-color" content="#dce1dc">
+  <link rel="stylesheet" href="{p}assets/css/site.css{ASSET_Q}">
+  <link rel="icon" href="{p}assets/img/lamp.svg{ASSET_Q}" type="image/svg+xml">
+  <meta name="theme-color" content="#bdc6c1">
   {extra_head}
 </head>
 <body class="{body_class}"{essay_attr}>
@@ -238,7 +240,7 @@ def render_base(
       <p><a href="{href(depth, "about/")}">关于与来源</a></p>
     </div>
   </footer>
-  <script src="{p}assets/js/reader.js"></script>
+  <script src="{p}assets/js/reader.js{ASSET_Q}"></script>
 </body>
 </html>
 """
@@ -261,6 +263,19 @@ def pill(status: str) -> str:
     return '<span class="pill soon">将展开</span>'
 
 
+
+def buffett_print(src: str) -> str:
+    """Archival print of the 1947 yearbook portrait. Do not upscale in CSS."""
+    return f"""<figure class="print">
+        <img src="{src}" width="390" height="478" alt="沃伦·巴菲特，1947 年华盛顿伍德罗·威尔逊高中毕业年鉴肖像">
+        <figcaption>
+          <span class="print-who">沃伦·巴菲特</span>
+          <span class="print-meta">1947 年，华盛顿 Woodrow Wilson 高中毕业年鉴</span>
+          <a class="print-source" href="https://commons.wikimedia.org/wiki/File:Warren_Buffett%27s_Senior_Yearbook_photo.jpg">来源：公有领域</a>
+        </figcaption>
+      </figure>"""
+
+
 def build_home(site: dict) -> str:
     depth = 0
     doors = []
@@ -281,15 +296,22 @@ def build_home(site: dict) -> str:
             f'<li><div class="path-head">{title}{pill(t["status"])}</div>'
             f'<p class="path-blurb">{escape(t["blurb"])}</p></li>'
         )
+    portrait = buffett_print(href(depth, "assets/img/portraits/buffett-1947-yearbook.jpg"))
     content = f"""
-    <div class="home">
-      <p class="kicker"><span class="lamp" aria-hidden="true"></span>学习 · 纪念</p>
-      <h1>巴芒大道</h1>
-      <p class="aim">{escape(site["aim"])}</p>
-      <div class="start">
-        <p class="label">从这里读起</p>
-        <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
+    <div class="arrival">
+      {portrait}
+      <div class="arrival-copy">
+        <p class="kicker"><span class="lamp" aria-hidden="true"></span>学习 · 纪念</p>
+        <h1>巴芒大道</h1>
+        <p class="aim">{escape(site["aim"])}</p>
+        <div class="start">
+          <p class="label">从这里读起</p>
+          <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
+        </div>
       </div>
+    </div>
+    <div class="sheet">
+    <div class="home">
       <div class="resume" id="resume-slot" hidden>
         <p class="label">继续阅读</p>
         <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
@@ -300,6 +322,7 @@ def build_home(site: dict) -> str:
       <p class="section-label">主题小径</p>
       <ul class="paths">{"".join(paths)}</ul>
       <p class="home-more"><a href="{href(depth, "years/")}">关键年份</a> · <a href="{href(depth, "about/")}">关于与来源</a></p>
+    </div>
     </div>
     """
     return render_base(
@@ -316,8 +339,9 @@ def build_home(site: dict) -> str:
 def build_essay(meta: dict, body_html: str, toc: list[dict]) -> str:
     depth = 2
     content = f"""
-    <div class="wrap essay-layout">
+    <div class="essay-layout">
       {toc_html(toc)}
+      <div class="sheet">
       <article class="article">
         <p class="article-kicker">讲解</p>
         <h1>{escape(meta["title"])}</h1>
@@ -326,6 +350,7 @@ def build_essay(meta: dict, body_html: str, toc: list[dict]) -> str:
           {body_html}
         </div>
       </article>
+      </div>
     </div>
     """
     return render_base(
@@ -345,7 +370,7 @@ def build_page(meta: dict, body_html: str, extra: str, depth: int, nav_id: str, 
     lead = meta.get("description") or ""
     lead_html = f'<p class="lead">{escape(lead)}</p>' if lead else ""
     content = f"""
-    <div class="wrap">
+    <div class="sheet">
       <article class="page">
         <h1>{escape(meta["title"])}</h1>
         {lead_html}
@@ -379,7 +404,7 @@ def themes_extra(site: dict, depth: int) -> str:
             f'<p class="muted">{escape(t["blurb"])}</p></li>'
         )
     note = (
-        '<p class="muted" style="margin-top:1.5rem">帕伯莱只作为实践对照出现在已写成的讲解里，'
+        '<p class="muted afterword">帕伯莱只作为实践对照出现在已写成的讲解里，'
         "不并列为第四条主线。对照性的仓位判断，会在「持有，以及普通人的路径」里分开写。</p>"
     )
     return f'<ul class="theme-list">{"".join(items)}</ul>{note}'
@@ -418,9 +443,15 @@ def person_page(meta: dict, body_html: str) -> str:
     en = meta.get("name_en") or ""
     kicker = f'<p class="article-kicker">{escape(en)}</p>' if en else ""
     depth = 2
+    portrait = ""
+    person_class = "page-inner page-people"
+    if meta.get("slug") == "buffett":
+        portrait = buffett_print(href(depth, "assets/img/portraits/buffett-1947-yearbook.jpg"))
+        person_class += " page-person-buffett"
     content = f"""
-    <div class="wrap">
+    <div class="sheet">
       <article class="page">
+        {portrait}
         {kicker}
         <h1>{escape(meta["title"])}</h1>
         {lead}
@@ -434,7 +465,7 @@ def person_page(meta: dict, body_html: str) -> str:
         title=f"{meta['title']} · 巴芒大道",
         description=meta.get("description") or role,
         depth=depth,
-        body_class="page-inner page-people",
+        body_class=person_class,
         nav_id="people",
         content=content,
         canonical=f"{SITE_ORIGIN}/people/{meta['slug']}/",
@@ -443,6 +474,7 @@ def person_page(meta: dict, body_html: str) -> str:
 
 def build_404() -> str:
     content = """
+    <div class="sheet">
     <div class="home">
       <p class="kicker"><span class="lamp" aria-hidden="true"></span>此页不存在</p>
       <h1>没有这一页</h1>
@@ -451,6 +483,7 @@ def build_404() -> str:
         <p class="label">回到入口</p>
         <p><a href="./">巴芒大道</a></p>
       </div>
+    </div>
     </div>
     """
     # 404 is at site root; links use ./
@@ -493,6 +526,12 @@ def main() -> None:
     shutil.copytree(STATIC / "css", assets / "css")
     shutil.copytree(STATIC / "js", assets / "js")
     shutil.copytree(STATIC / "img", assets / "img")
+
+    global ASSET_Q
+    digest = hashlib.md5()
+    for f in (STATIC / "css" / "site.css", STATIC / "js" / "reader.js", STATIC / "img" / "lamp.svg"):
+        digest.update(f.read_bytes())
+    ASSET_Q = "?v=" + digest.hexdigest()[:8]
 
     urls = [f"{SITE_ORIGIN}/"]
     write(DOCS / "index.html", build_home(site))
