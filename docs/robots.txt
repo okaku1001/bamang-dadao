@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://okaku1001.github.io/bamang-dadao/sitemap.xml

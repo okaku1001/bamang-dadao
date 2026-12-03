@@ -1,0 +1,130 @@
+{
+  "title": "巴芒大道",
+  "tagline": "学习 · 纪念",
+  "aim": "用我们自己的话，把几条可以反复重读的价值投资道理讲清楚，并指回可核的出处。",
+  "first_essay": "mai-gu-piao-jiu-shi-mai-gong-si",
+  "people": [
+    {
+      "slug": "buffett",
+      "name": "沃伦·巴菲特",
+      "line": "把「股票是公司所有权」写成终身实践，并在错误里修正自己。"
+    },
+    {
+      "slug": "munger",
+      "name": "查理·芒格",
+      "line": "更早看清好公司，并把回避愚蠢放在技巧前面。"
+    },
+    {
+      "slug": "duan",
+      "name": "段永平",
+      "line": "把同一句话收到「真信」的难度上，再用经营经验改写成本分与能力圈。"
+    }
+  ],
+  "themes": [
+    {
+      "id": "mai-gu-piao-jiu-shi-mai-gong-si",
+      "title": "买股票就是买公司",
+      "status": "open",
+      "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/",
+      "blurb": "眼睛要看向生意，而不是行情。从格雷厄姆到巴菲特，再到期永平怎样把「真信」收紧；满仓与现金、普通人的路径，并不合成一句。"
+    },
+    {
+      "id": "circle-margin",
+      "title": "能力圈与安全边际",
+      "status": "soon",
+      "blurb": "边界比圈子的大小更要紧。安全边际是不是只等于更便宜的价格，以及看懂之后该不该为好公司付得更高。"
+    },
+    {
+      "id": "stop-doing",
+      "title": "不借钱，不做什么",
+      "status": "soon",
+      "blurb": "可学的常常是回避：不做空、不用保证金、不在看不懂的地方出手。杠杆的问题往往不是概率，是一次之后你就不在场了。"
+    },
+    {
+      "id": "benfen",
+      "title": "本分与文化",
+      "status": "soon",
+      "blurb": "段永平最独特、又与巴芒相接的部分：先看商业模式，再看企业文化；本分怎样回到对一家公司的判断。"
+    },
+    {
+      "id": "holding",
+      "title": "持有，以及普通人的路径",
+      "status": "soon",
+      "blurb": "价值投资不等于长期持有，集中也不是每个人的默认办法。巴菲特 2013 年的遗嘱、段永平后来的配置说法，以及对照者的仓位判断，必须分开写。"
+    },
+    {
+      "id": "mistakes",
+      "title": "错误与修正",
+      "status": "soon",
+      "blurb": "纺织与捡烟蒂、圈内机会的犹豫、后来修正的投资。同一条道理会在下一笔错误里被重新说清楚。"
+    }
+  ],
+  "years": [
+    {
+      "year": "1949",
+      "title": "从一本书改路",
+      "text": "巴菲特在 2013 年致股东信里回顾：1949 年买下格雷厄姆的《聪明的投资者》，财务生涯由此改变。股票被看成企业的一部分所有权，这条线从这里算起。"
+    },
+    {
+      "year": "1989",
+      "title": "合理价格买好公司",
+      "text": "致股东信检讨前二十五年：以合理价格买入好公司，远胜以便宜价格买入普通公司。查理很早就明白；巴菲特说自己反应迟钝。",
+      "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/#turn-1989",
+      "source": "https://www.berkshirehathaway.com/letters/1989.html",
+      "source_label": "伯克希尔官网原文"
+    },
+    {
+      "year": "1998",
+      "title": "佛罗里达大学演讲",
+      "text": "巴菲特再次把投资讲成买下公司的一部分。本站第一篇只述及场合与大意，未把未核对的中译当作英文原话。",
+      "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/#lineage"
+    },
+    {
+      "year": "2010–2013",
+      "title": "「真信」被收紧",
+      "text": "段永平把价值投资收成：假如这不是上市公司，这个价你还买吗？会说的人很多，骨子里相信的，他觉得极少。这些问答目前仍标为待核。",
+      "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/#believe"
+    },
+    {
+      "year": "2013",
+      "title": "给大多数人的路",
+      "text": "致股东信里，巴菲特建议非专业投资者持有低成本标普 500 指数基金，并把「10% 短期国债、90% 指数」写进给妻子遗产受托人的指示。",
+      "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/#for-most",
+      "source": "https://www.berkshirehathaway.com/letters/2013ltr.pdf",
+      "source_label": "伯克希尔官网 PDF"
+    },
+    {
+      "year": "2025–2026",
+      "title": "满仓、现金，和一个买家",
+      "text": "段永平谈到一半标普、一半伯克希尔的长期配置，解释满仓并不等于时时刻刻满仓，并把常识收成：公司其实只有一个买家。仍为待核整理。帕伯莱同年关于标普与伯克希尔 B 股的判断，只作对照。",
+      "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/#cash"
+    }
+  ],
+  "nav": [
+    {
+      "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/",
+      "label": "开始阅读",
+      "id": "essay"
+    },
+    {
+      "href": "themes/",
+      "label": "主题",
+      "id": "themes"
+    },
+    {
+      "href": "people/",
+      "label": "三人",
+      "id": "people"
+    },
+    {
+      "href": "years/",
+      "label": "年表",
+      "id": "years"
+    },
+    {
+      "href": "about/",
+      "label": "关于",
+      "id": "about"
+    }
+  ]
+}

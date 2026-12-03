@@ -1,0 +1,704 @@
+/* 巴芒大道 — 夜间纪念馆里的石灯与墨线。令牌见 DESIGN.md。 */
+:root {
+  --bg: #dce1dc;
+  --paper: #eef1ed;
+  --ink: #1a2624;
+  --muted: #4e5b57;
+  --line: #b3bbb5;
+  --accent: #3c564e;
+  --accent-deep: #2f4540;
+  --accent-soft: #d5ddd8;
+  --mark: #c9d4cc;
+  --font-display: "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Source Serif Pro", Georgia, serif;
+  --font-body: "Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans", system-ui, sans-serif;
+  --measure: 40rem;
+  --side: 15rem;
+  --gap: 2.5rem;
+  --pad: 1.25rem;
+  --header-h: 3.25rem;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--header-h) + 0.75rem);
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.85;
+  min-height: 100vh;
+  text-rendering: optimizeLegibility;
+}
+
+[hidden] { display: none !important; }
+
+a {
+  color: var(--accent);
+  text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  text-underline-offset: 0.18em;
+}
+a:hover { color: var(--accent-deep); }
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.skip {
+  position: absolute;
+  left: 0.75rem;
+  top: -4rem;
+  z-index: 40;
+  padding: 0.4rem 0.75rem;
+  background: var(--ink);
+  color: var(--paper);
+  text-decoration: none;
+}
+.skip:focus { top: 0.75rem; }
+
+/* 安静的进度：一条细线，无扫光 */
+.progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 30;
+  background: transparent;
+  pointer-events: none;
+}
+.progress > i {
+  display: block;
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transform-origin: left center;
+}
+
+.site-head {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--header-h);
+  background: color-mix(in srgb, var(--bg) 88%, var(--paper));
+  border-bottom: 1px solid var(--line);
+}
+.site-head-inner {
+  max-width: calc(var(--measure) + var(--side) + var(--gap) + 4rem);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  color: var(--ink);
+  text-decoration: none;
+  min-width: 0;
+}
+.brand:hover { color: var(--accent-deep); }
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 1.12rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1;
+}
+
+.lamp {
+  position: relative;
+  width: 10px;
+  height: 22px;
+  flex: 0 0 auto;
+}
+.lamp::before {
+  content: "";
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  width: 2px;
+  height: 14px;
+  background: var(--accent);
+  border-radius: 1px;
+}
+.lamp::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 1px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+.nav a {
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+}
+.nav a:hover,
+.nav a[aria-current="page"] {
+  color: var(--accent);
+}
+.nav a[aria-current="page"] {
+  text-decoration: underline;
+  text-underline-offset: 0.22em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.toc-btn {
+  appearance: none;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 0.86rem;
+  letter-spacing: 0.04em;
+  padding: 0.2rem 0.6rem;
+  cursor: pointer;
+  display: none;
+}
+
+.wrap {
+  max-width: calc(var(--measure) + var(--side) + var(--gap) + 4rem);
+  margin: 0 auto;
+  padding: 2.25rem var(--pad) 4.5rem;
+}
+
+.site-foot {
+  border-top: 1px solid var(--line);
+  padding: 1.5rem var(--pad) 2.5rem;
+}
+.site-foot-inner {
+  max-width: calc(var(--measure) + var(--side) + var(--gap) + 4rem);
+  margin: 0 auto;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+.site-foot a { color: var(--muted); }
+.site-foot a:hover { color: var(--accent); }
+
+/* —— 首页：纪念廊入口 —— */
+.home {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 3.25rem var(--pad) 5rem;
+}
+.kicker {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  letter-spacing: 0.18em;
+  margin: 0 0 1.1rem;
+}
+.home h1 {
+  font-family: var(--font-display);
+  font-size: clamp(2.1rem, 5vw, 2.85rem);
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  line-height: 1.2;
+  margin: 0 0 1.25rem;
+}
+.aim {
+  margin: 0 0 2.4rem;
+  font-size: 1.05rem;
+  max-width: 34em;
+}
+
+.start {
+  margin: 0 0 2.75rem;
+  padding: 0 0 0 1rem;
+  border-left: 2px solid var(--accent);
+}
+.start .label {
+  margin: 0 0 0.2rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+.start a {
+  font-family: var(--font-display);
+  font-size: 1.45rem;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.start a:hover {
+  color: var(--accent-deep);
+  border-bottom-color: var(--accent);
+}
+
+.resume {
+  margin: 0 0 2.75rem;
+  padding: 0.9rem 1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+.resume .label {
+  margin: 0 0 0.15rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+}
+.resume a { color: var(--ink); }
+.resume a:hover { color: var(--accent-deep); }
+
+.section-label {
+  margin: 0 0 0.85rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+}
+
+.doors {
+  list-style: none;
+  margin: 0 0 2.8rem;
+  padding: 0;
+  border-top: 1px solid var(--line);
+}
+.doors li {
+  border-bottom: 1px solid var(--line);
+}
+.doors a {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: 1rem;
+  padding: 0.85rem 0;
+  color: var(--ink);
+  text-decoration: none;
+}
+.doors a:hover .door-name,
+.doors a:hover { color: var(--accent-deep); }
+.door-name {
+  font-weight: 600;
+}
+.door-line {
+  color: var(--muted);
+}
+
+.paths {
+  list-style: none;
+  margin: 0 0 2.8rem;
+  padding: 0;
+}
+.paths li {
+  margin: 0 0 1.15rem;
+  padding: 0 0 1.15rem;
+  border-bottom: 1px solid var(--line);
+}
+.paths li:last-child { border-bottom: 0; padding-bottom: 0; }
+.path-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 0 0 0.25rem;
+}
+.paths a {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.paths a:hover { color: var(--accent-deep); border-bottom-color: var(--accent); }
+.paths .title-static { font-weight: 600; }
+.path-blurb {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.pill {
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+  padding: 0 0.4rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.pill.soon {
+  color: var(--muted);
+  border-color: var(--line);
+}
+
+.home-more {
+  margin-top: 2rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* —— 文章阅读 —— */
+.essay-layout {
+  display: grid;
+  grid-template-columns: var(--side) minmax(0, var(--measure));
+  gap: var(--gap);
+  align-items: start;
+  justify-content: center;
+}
+
+.toc {
+  position: sticky;
+  top: calc(var(--header-h) + 1rem);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: var(--muted);
+  max-height: calc(100vh - var(--header-h) - 2rem);
+  overflow: auto;
+}
+.toc h2 {
+  margin: 0 0 0.6rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  color: var(--muted);
+}
+.toc ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.toc a {
+  display: block;
+  padding: 0.22rem 0 0.22rem 0.7rem;
+  border-left: 1px solid var(--line);
+  color: var(--muted);
+  text-decoration: none;
+}
+.toc a:hover { color: var(--ink); }
+.toc a.is-current {
+  color: var(--accent-deep);
+  border-left-color: var(--accent);
+}
+
+.article {
+  position: relative;
+  min-width: 0;
+}
+.article::before {
+  content: "";
+  position: absolute;
+  left: -1.35rem;
+  top: 0.3rem;
+  bottom: 0.3rem;
+  width: 1px;
+  background: var(--accent);
+  opacity: 0.35;
+}
+.article-kicker {
+  margin: 0 0 0.6rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+}
+.article h1 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: clamp(1.8rem, 4vw, 2.35rem);
+  line-height: 1.28;
+  letter-spacing: 0.06em;
+  margin: 0 0 0.8rem;
+}
+.lead {
+  margin: 0 0 2rem;
+  color: var(--muted);
+  font-size: 1rem;
+}
+
+.prose > p { margin: 0 0 1.15em; }
+.prose > p:last-child { margin-bottom: 0; }
+.prose h2 {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  margin: 2.4em 0 0.8em;
+}
+.prose h3 {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 1.8em 0 0.6em;
+}
+.prose ul, .prose ol { margin: 0 0 1.15em; padding-left: 1.3em; }
+.prose li { margin: 0 0 0.3em; }
+
+.cite {
+  margin: 1.4em 0;
+  padding: 0.15em 0 0.15em 1rem;
+  border-left: 2px solid var(--accent);
+  background: transparent;
+}
+.cite blockquote {
+  margin: 0;
+  padding: 0;
+  font-size: 1.02rem;
+  line-height: 1.75;
+}
+.cite[lang] blockquote,
+.cite blockquote[lang="en"] {
+  font-family: Georgia, "Source Serif Pro", "Times New Roman", serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.01em;
+}
+.cite p { margin: 0 0 0.5em; }
+.cite p:last-child { margin-bottom: 0; }
+.cite figcaption {
+  margin-top: 0.7em;
+  color: var(--muted);
+  font-size: 0.82rem;
+  line-height: 1.6;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 0.7rem;
+  align-items: baseline;
+}
+.cite .who { color: var(--ink); font-weight: 600; }
+
+.badge {
+  font-weight: 500;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  padding: 0 0.35rem;
+  border: 1px solid var(--line);
+  line-height: 1.55;
+}
+.badge-ok {
+  color: var(--accent-deep);
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.badge-pending {
+  color: #5a4a2e;
+  border-color: #c9bea6;
+  background: #ece6d8;
+}
+
+/* 待核用很克制的暖色，只作状态，不是第二套品牌强调 */
+mark, .hl {
+  background: var(--mark);
+  color: inherit;
+  padding: 0 0.05em;
+}
+
+.note {
+  margin: 2.2em 0 0;
+  padding: 1rem 1.1rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+/* 目录抽屉（窄屏） */
+.toc-backdrop {
+  display: none;
+}
+body.toc-open .toc-backdrop {
+  display: block;
+  position: fixed;
+  inset: 0;
+  background: color-mix(in srgb, var(--ink) 25%, transparent);
+  z-index: 24;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+/* 页型：关于、主题、年表、三人 */
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+}
+.page h1 {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 4vw, 2.2rem);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  margin: 0 0 1rem;
+  line-height: 1.3;
+}
+.page .lead { margin-bottom: 1.6rem; }
+
+.theme-list, .year-list, .people-index {
+  list-style: none;
+  margin: 2rem 0 0;
+  padding: 0;
+}
+.theme-list li,
+.year-list li,
+.people-index li {
+  margin: 0 0 1.3rem;
+  padding: 0 0 1.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.theme-list h2,
+.people-index h2 {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  margin: 0 0 0.3rem;
+  letter-spacing: 0;
+}
+.people-index a,
+.theme-list a.title {
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  border-bottom: 1px solid var(--line);
+}
+.people-index a:hover,
+.theme-list a.title:hover {
+  color: var(--accent-deep);
+  border-bottom-color: var(--accent);
+}
+.role, .muted { color: var(--muted); }
+
+.year-list li {
+  display: grid;
+  grid-template-columns: 7.2rem 1fr;
+  gap: 1rem;
+}
+.year-list .y {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  letter-spacing: 0.04em;
+  padding-top: 0.1rem;
+}
+.year-list h2 {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  margin: 0 0 0.3rem;
+  letter-spacing: 0;
+}
+
+/* 划线工具条 */
+.hl-bar {
+  position: absolute;
+  z-index: 18;
+  display: flex;
+  gap: 0.35rem;
+  padding: 0.25rem;
+  background: var(--ink);
+  color: var(--paper);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.hl-bar button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--paper);
+  font: inherit;
+  font-size: 0.8rem;
+  letter-spacing: 0.06em;
+  padding: 0.2rem 0.5rem;
+  cursor: pointer;
+}
+.hl-bar button:hover { background: color-mix(in srgb, var(--paper) 12%, transparent); }
+
+@keyframes essay-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-essay .article .prose {
+    animation: essay-enter 0.55s ease both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+}
+
+@media (max-width: 900px) {
+  .essay-layout {
+    grid-template-columns: 1fr;
+  }
+  .page-essay .toc-btn { display: inline-flex; }
+  .article::before { display: none; }
+  .toc {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: min(19rem, 86vw);
+    z-index: 26;
+    background: var(--paper);
+    padding: 1.25rem 1rem 2rem;
+    max-height: none;
+    transform: translateX(-102%);
+    border-right: 1px solid var(--line);
+  }
+  body.toc-open .toc { transform: translateX(0); }
+  @media (prefers-reduced-motion: no-preference) {
+    .toc { transition: transform 0.28s ease; }
+  }
+  .doors a {
+    grid-template-columns: 1fr;
+    gap: 0.15rem;
+    padding: 0.9rem 0;
+  }
+  .year-list li {
+    grid-template-columns: 1fr;
+    gap: 0.2rem;
+  }
+}
+
+@media (max-width: 720px) {
+  .site-head { height: auto; }
+  .site-head-inner {
+    min-height: var(--header-h);
+    flex-wrap: wrap;
+    padding-top: 0.55rem;
+    padding-bottom: 0.55rem;
+    row-gap: 0.3rem;
+  }
+  .brand-name {
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+  .nav {
+    flex: 1 1 100%;
+    justify-content: flex-start;
+    gap: 0.15rem 0.85rem;
+  }
+  html { scroll-padding-top: 6.25rem; }
+}
+
+@media (max-width: 560px) {
+  body { font-size: 17px; }
+  .nav a { font-size: 0.8rem; }
+  .home { padding-top: 2.2rem; }
+  .home h1 { letter-spacing: 0.12em; }
+  .site-head-inner { padding-left: 0.9rem; padding-right: 0.9rem; }
+  .wrap, .home, .site-foot { padding-left: 0.9rem; padding-right: 0.9rem; }
+}
+
+@media print {
+  .site-head, .progress, .toc, .toc-btn, .hl-bar, .site-foot { display: none !important; }
+  .essay-layout { display: block; }
+  body { background: white; color: black; }
+  a { color: inherit; }
+}

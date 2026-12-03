@@ -1,0 +1,584 @@
+#!/usr/bin/env python3
+"""Build the static site into docs/. No third-party packages required."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CONTENT = ROOT / "content"
+STATIC = ROOT / "static"
+DOCS = ROOT / "docs"
+
+SITE_ORIGIN = "https://okaku1001.github.io/bamang-dadao"
+
+
+def read(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def parse_frontmatter(text: str) -> tuple[dict, str]:
+    if not text.startswith("---\n"):
+        return {}, text
+    end = text.find("\n---\n", 4)
+    if end == -1:
+        return {}, text
+    raw = text[4:end]
+    body = text[end + 5 :]
+    meta: dict = {}
+    for line in raw.splitlines():
+        if ":" not in line:
+            continue
+        key, val = line.split(":", 1)
+        meta[key.strip()] = val.strip()
+    return meta, body
+
+
+def escape(s: str) -> str:
+    return (
+        s.replace("&", "&amp;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+        .replace('"', "&quot;")
+    )
+
+
+INLINE_HTML_RE = re.compile(r"(<a\s[^>]+>.*?</a>|<em>.*?</em>|<strong>.*?</strong>|<code>.*?</code>)", re.I)
+
+
+def inline(text: str) -> str:
+    """Markdown inline, leaving existing simple HTML tags alone."""
+    parts = INLINE_HTML_RE.split(text)
+    out = []
+    for i, part in enumerate(parts):
+        if i % 2 == 1:
+            out.append(part)
+            continue
+        # images not used; links, bold, italic
+        def link(m: re.Match) -> str:
+            return f'<a href="{m.group(2)}">{m.group(1)}</a>'
+
+        part = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", link, part)
+        part = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", part)
+        part = re.sub(r"(?<!\*)\*(?!\*)(.+?)(?<!\*)\*(?!\*)", r"<em>\1</em>", part)
+        out.append(part)
+    return "".join(out)
+
+
+HEADING_RE = re.compile(r"^(#{1,3})\s+(.+?)(?:\s+\{#([a-zA-Z0-9_-]+)\})?\s*$")
+
+
+def slugify(title: str) -> str:
+    s = re.sub(r"[\s《》「」“”‘’：:，,。、？！!；;（）()—–\-·]+", "", title)
+    return s or "section"
+
+
+def md_to_html(src: str) -> tuple[str, list[dict]]:
+    """Convert a constrained Markdown subset. Raw HTML blocks pass through."""
+    text = src.replace("\r\n", "\n").strip("\n")
+    blocks: list[str] = []
+    toc: list[dict] = []
+    buf: list[str] = []
+    i = 0
+    lines = text.split("\n")
+
+    def flush_para() -> None:
+        nonlocal buf
+        if not buf:
+            return
+        chunk = "\n".join(buf).strip()
+        buf = []
+        if not chunk:
+            return
+        if chunk.startswith("<") and chunk.endswith(">"):
+            blocks.append(chunk)
+            return
+        blocks.append(f"<p>{inline(chunk)}</p>")
+
+    while i < len(lines):
+        line = lines[i]
+        if line.strip() == "":
+            flush_para()
+            i += 1
+            continue
+        m = HEADING_RE.match(line)
+        if m:
+            flush_para()
+            level = len(m.group(1))
+            title = m.group(2).strip()
+            hid = m.group(3) or slugify(title)
+            # title may contain markdown
+            title_html = inline(title)
+            blocks.append(f'<h{level} id="{escape(hid)}">{title_html}</h{level}>')
+            if level == 2:
+                toc.append({"id": hid, "title": re.sub(r"<[^>]+>", "", title_html)})
+            i += 1
+            continue
+        if line.startswith("<"):
+            flush_para()
+            raw = [line]
+            i += 1
+            # gather until a blank line after a line that looks like a closing tag,
+            # or until the HTML block is self-contained
+            if not re.search(r"</[a-zA-Z]+>\s*$", line) and not line.rstrip().endswith("/>"):
+                while i < len(lines):
+                    raw.append(lines[i])
+                    if re.search(r"</(figure|div|section|aside|blockquote)>\s*$", lines[i], re.I):
+                        i += 1
+                        break
+                    i += 1
+            blocks.append("\n".join(raw))
+            continue
+        if re.match(r"^[-*]\s+", line):
+            flush_para()
+            items = []
+            while i < len(lines) and re.match(r"^[-*]\s+", lines[i]):
+                items.append("<li>" + inline(re.sub(r"^[-*]\s+", "", lines[i])) + "</li>")
+                i += 1
+            blocks.append("<ul>" + "".join(items) + "</ul>")
+            continue
+        buf.append(line)
+        i += 1
+    flush_para()
+    return "\n".join(blocks), toc
+
+
+def depth_of(out_rel: str) -> int:
+    """essays/x/index.html -> 2; index.html -> 0; about/index.html -> 1."""
+    parts = Path(out_rel).parts
+    return max(0, len(parts) - 1)
+
+
+def prefix(depth: int) -> str:
+    return "" if depth == 0 else "../" * depth
+
+
+def href(depth: int, target: str) -> str:
+    target = target.lstrip("/")
+    return prefix(depth) + target
+
+
+def render_base(
+    *,
+    title: str,
+    description: str,
+    depth: int,
+    body_class: str,
+    nav_id: str,
+    content: str,
+    canonical: str,
+    essay_id: str = "",
+    toc: list[dict] | None = None,
+    extra_head: str = "",
+) -> str:
+    p = prefix(depth)
+    nav_items = [
+        ("essay", href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/"), "开始阅读"),
+        ("themes", href(depth, "themes/"), "主题"),
+        ("people", href(depth, "people/"), "三人"),
+        ("years", href(depth, "years/"), "年表"),
+        ("about", href(depth, "about/"), "关于"),
+    ]
+    nav_html = []
+    for nid, url, label in nav_items:
+        cur = ' aria-current="page"' if nid == nav_id else ""
+        nav_html.append(f'<a href="{url}"{cur}>{label}</a>')
+    toc_btn = ""
+    if toc:
+        toc_btn = '<button type="button" class="toc-btn" aria-controls="toc" aria-expanded="false">目录</button>'
+
+    progress = ""
+    if essay_id:
+        progress = '<div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>'
+
+    essay_attr = f' data-essay-id="{escape(essay_id)}"' if essay_id else ""
+
+    return f"""<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{escape(title)}</title>
+  <meta name="description" content="{escape(description)}">
+  <link rel="canonical" href="{escape(canonical)}">
+  <link rel="stylesheet" href="{p}assets/css/site.css">
+  <link rel="icon" href="{p}assets/img/lamp.svg" type="image/svg+xml">
+  <meta name="theme-color" content="#dce1dc">
+  {extra_head}
+</head>
+<body class="{body_class}"{essay_attr}>
+  <a class="skip" href="#main">跳到正文</a>
+  {progress}
+  <header class="site-head">
+    <div class="site-head-inner">
+      <a class="brand" href="{p}">
+        <span class="lamp" aria-hidden="true"></span>
+        <span class="brand-name">巴芒大道</span>
+      </a>
+      <nav class="nav" aria-label="全站">
+        {"".join(nav_html)}
+        {toc_btn}
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    {content}
+  </main>
+  <footer class="site-foot">
+    <div class="site-foot-inner">
+      <p>巴芒大道是学习兼纪念站，不是投资建议，也不代表巴菲特、芒格、段永平或伯克希尔的立场。公开页只用短引文，并标明出处与核验状态。</p>
+      <p><a href="{href(depth, "about/")}">关于与来源</a></p>
+    </div>
+  </footer>
+  <script src="{p}assets/js/reader.js"></script>
+</body>
+</html>
+"""
+
+
+def toc_html(toc: list[dict]) -> str:
+    items = "".join(
+        f'<li><a href="#{escape(item["id"])}">{escape(item["title"])}</a></li>'
+        for item in toc
+    )
+    return f"""<nav class="toc" id="toc" aria-label="本篇目录">
+  <h2>本篇目录</h2>
+  <ol>{items}</ol>
+</nav>"""
+
+
+def pill(status: str) -> str:
+    if status == "open":
+        return '<span class="pill">可阅读</span>'
+    return '<span class="pill soon">将展开</span>'
+
+
+def build_home(site: dict) -> str:
+    depth = 0
+    doors = []
+    for person in site["people"]:
+        url = href(depth, f"people/{person['slug']}/")
+        doors.append(
+            f'<li><a href="{url}"><span class="door-name">{escape(person["name"])}</span>'
+            f'<span class="door-line">{escape(person["line"])}</span></a></li>'
+        )
+    paths = []
+    for t in site["themes"]:
+        head = escape(t["title"])
+        if t["status"] == "open" and t.get("href"):
+            title = f'<a href="{href(depth, t["href"])}">{head}</a>'
+        else:
+            title = f'<span class="title-static">{head}</span>'
+        paths.append(
+            f'<li><div class="path-head">{title}{pill(t["status"])}</div>'
+            f'<p class="path-blurb">{escape(t["blurb"])}</p></li>'
+        )
+    content = f"""
+    <div class="home">
+      <p class="kicker"><span class="lamp" aria-hidden="true"></span>学习 · 纪念</p>
+      <h1>巴芒大道</h1>
+      <p class="aim">{escape(site["aim"])}</p>
+      <div class="start">
+        <p class="label">从这里读起</p>
+        <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
+      </div>
+      <div class="resume" id="resume-slot" hidden>
+        <p class="label">继续阅读</p>
+        <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
+        <p class="resume-meta muted"></p>
+      </div>
+      <p class="section-label">三人</p>
+      <ul class="doors">{"".join(doors)}</ul>
+      <p class="section-label">主题小径</p>
+      <ul class="paths">{"".join(paths)}</ul>
+      <p class="home-more"><a href="{href(depth, "years/")}">关键年份</a> · <a href="{href(depth, "about/")}">关于与来源</a></p>
+    </div>
+    """
+    return render_base(
+        title="巴芒大道",
+        description=site["aim"],
+        depth=0,
+        body_class="page-home",
+        nav_id="home",
+        content=content,
+        canonical=f"{SITE_ORIGIN}/",
+    )
+
+
+def build_essay(meta: dict, body_html: str, toc: list[dict]) -> str:
+    depth = 2
+    content = f"""
+    <div class="wrap essay-layout">
+      {toc_html(toc)}
+      <article class="article">
+        <p class="article-kicker">讲解</p>
+        <h1>{escape(meta["title"])}</h1>
+        <p class="lead">{escape(meta.get("summary") or meta.get("description") or "")}</p>
+        <div class="prose">
+          {body_html}
+        </div>
+      </article>
+    </div>
+    """
+    return render_base(
+        title=f"{meta['title']} · 巴芒大道",
+        description=meta.get("description") or "",
+        depth=depth,
+        body_class="page-essay",
+        nav_id="essay",
+        content=content,
+        canonical=f"{SITE_ORIGIN}/essays/{meta['slug']}/",
+        essay_id=meta["slug"],
+        toc=toc,
+    )
+
+
+def build_page(meta: dict, body_html: str, extra: str, depth: int, nav_id: str, path: str) -> str:
+    lead = meta.get("description") or ""
+    lead_html = f'<p class="lead">{escape(lead)}</p>' if lead else ""
+    content = f"""
+    <div class="wrap">
+      <article class="page">
+        <h1>{escape(meta["title"])}</h1>
+        {lead_html}
+        <div class="prose">
+          {body_html}
+        </div>
+        {extra}
+      </article>
+    </div>
+    """
+    return render_base(
+        title=f"{meta['title']} · 巴芒大道",
+        description=lead,
+        depth=depth,
+        body_class=f"page-inner page-{nav_id}",
+        nav_id=nav_id,
+        content=content,
+        canonical=f"{SITE_ORIGIN}/{path}",
+    )
+
+
+def themes_extra(site: dict, depth: int) -> str:
+    items = []
+    for t in site["themes"]:
+        if t["status"] == "open" and t.get("href"):
+            title = f'<a class="title" href="{href(depth, t["href"])}">{escape(t["title"])}</a>'
+        else:
+            title = escape(t["title"])
+        items.append(
+            f'<li><h2>{title} {pill(t["status"])}</h2>'
+            f'<p class="muted">{escape(t["blurb"])}</p></li>'
+        )
+    note = (
+        '<p class="muted" style="margin-top:1.5rem">帕伯莱只作为实践对照出现在已写成的讲解里，'
+        "不并列为第四条主线。对照性的仓位判断，会在「持有，以及普通人的路径」里分开写。</p>"
+    )
+    return f'<ul class="theme-list">{"".join(items)}</ul>{note}'
+
+
+def years_extra(site: dict, depth: int) -> str:
+    items = []
+    for y in site["years"]:
+        title = escape(y["title"])
+        if y.get("href"):
+            title = f'<a href="{href(depth, y["href"])}">{title}</a>'
+        src = ""
+        if y.get("source"):
+            src = f' <a href="{escape(y["source"])}">{escape(y.get("source_label") or "出处")}</a>'
+        items.append(
+            f'<li><div class="y">{escape(y["year"])}</div><div>'
+            f"<h2>{title}</h2><p>{escape(y['text'])}{src}</p></div></li>"
+        )
+    return f'<ol class="year-list">{"".join(items)}</ol>'
+
+
+def people_index_extra(site: dict, depth: int) -> str:
+    items = []
+    for person in site["people"]:
+        url = href(depth, f"people/{person['slug']}/")
+        items.append(
+            f'<li><h2><a href="{url}">{escape(person["name"])}</a></h2>'
+            f'<p class="role">{escape(person["line"])}</p></li>'
+        )
+    return f'<ul class="people-index">{"".join(items)}</ul>'
+
+
+def person_page(meta: dict, body_html: str) -> str:
+    role = meta.get("role") or ""
+    lead = f'<p class="lead">{escape(role)}</p>' if role else ""
+    en = meta.get("name_en") or ""
+    kicker = f'<p class="article-kicker">{escape(en)}</p>' if en else ""
+    depth = 2
+    content = f"""
+    <div class="wrap">
+      <article class="page">
+        {kicker}
+        <h1>{escape(meta["title"])}</h1>
+        {lead}
+        <div class="prose">
+          {body_html}
+        </div>
+      </article>
+    </div>
+    """
+    return render_base(
+        title=f"{meta['title']} · 巴芒大道",
+        description=meta.get("description") or role,
+        depth=depth,
+        body_class="page-inner page-people",
+        nav_id="people",
+        content=content,
+        canonical=f"{SITE_ORIGIN}/people/{meta['slug']}/",
+    )
+
+
+def build_404() -> str:
+    content = """
+    <div class="home">
+      <p class="kicker"><span class="lamp" aria-hidden="true"></span>此页不存在</p>
+      <h1>没有这一页</h1>
+      <p class="aim">它可能还没写，也可能地址写错了。可以从首页重新走。</p>
+      <div class="start">
+        <p class="label">回到入口</p>
+        <p><a href="./">巴芒大道</a></p>
+      </div>
+    </div>
+    """
+    # 404 is at site root; links use ./
+    html = render_base(
+        title="没有这一页 · 巴芒大道",
+        description="此页不存在。",
+        depth=0,
+        body_class="page-home",
+        nav_id="",
+        content=content,
+        canonical=f"{SITE_ORIGIN}/404.html",
+    )
+    return html
+
+
+def sitemap(urls: list[str]) -> str:
+    items = "\n".join(f"  <url><loc>{escape(u)}</loc></url>" for u in urls)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        f"{items}\n</urlset>\n"
+    )
+
+
+def main() -> None:
+    site = json.loads(read(CONTENT / "site.json"))
+
+    if DOCS.exists():
+        for child in DOCS.iterdir():
+            if child.name == ".git":
+                continue
+            if child.is_dir():
+                shutil.rmtree(child)
+            else:
+                child.unlink()
+    else:
+        DOCS.mkdir(parents=True)
+
+    assets = DOCS / "assets"
+    shutil.copytree(STATIC / "css", assets / "css")
+    shutil.copytree(STATIC / "js", assets / "js")
+    shutil.copytree(STATIC / "img", assets / "img")
+
+    urls = [f"{SITE_ORIGIN}/"]
+    write(DOCS / "index.html", build_home(site))
+
+    essay_path = CONTENT / "essays" / "mai-gu-piao-jiu-shi-mai-gong-si.md"
+    meta, body = parse_frontmatter(read(essay_path))
+    body_html, toc = md_to_html(body)
+    write(
+        DOCS / "essays" / meta["slug"] / "index.html",
+        build_essay(meta, body_html, toc),
+    )
+    urls.append(f"{SITE_ORIGIN}/essays/{meta['slug']}/")
+
+    # standard pages
+    about_meta, about_body = parse_frontmatter(read(CONTENT / "pages" / "about.md"))
+    about_html, _ = md_to_html(about_body)
+    write(DOCS / "about" / "index.html", build_page(about_meta, about_html, "", 1, "about", "about/"))
+    urls.append(f"{SITE_ORIGIN}/about/")
+
+    themes_meta, themes_body = parse_frontmatter(read(CONTENT / "pages" / "themes.md"))
+    themes_html, _ = md_to_html(themes_body)
+    write(
+        DOCS / "themes" / "index.html",
+        build_page(themes_meta, themes_html, themes_extra(site, 1), 1, "themes", "themes/"),
+    )
+    urls.append(f"{SITE_ORIGIN}/themes/")
+
+    years_meta, years_body = parse_frontmatter(read(CONTENT / "pages" / "years.md"))
+    years_html, _ = md_to_html(years_body)
+    write(
+        DOCS / "years" / "index.html",
+        build_page(years_meta, years_html, years_extra(site, 1), 1, "years", "years/"),
+    )
+    urls.append(f"{SITE_ORIGIN}/years/")
+
+    people_meta, people_body = parse_frontmatter(read(CONTENT / "pages" / "people.md"))
+    people_html, _ = md_to_html(people_body)
+    write(
+        DOCS / "people" / "index.html",
+        build_page(people_meta, people_html, people_index_extra(site, 1), 1, "people", "people/"),
+    )
+    urls.append(f"{SITE_ORIGIN}/people/")
+
+    for person_file in sorted((CONTENT / "people").glob("*.md")):
+        pmeta, pbody = parse_frontmatter(read(person_file))
+        phtml, _ = md_to_html(pbody)
+        write(DOCS / "people" / pmeta["slug"] / "index.html", person_page(pmeta, phtml))
+        urls.append(f"{SITE_ORIGIN}/people/{pmeta['slug']}/")
+
+    write(DOCS / "404.html", build_404())
+    write(DOCS / "sitemap.xml", sitemap(urls))
+    write(
+        DOCS / "robots.txt",
+        f"User-agent: *\nAllow: /\nSitemap: {SITE_ORIGIN}/sitemap.xml\n",
+    )
+    write(DOCS / ".nojekyll", "")
+    write(
+        DOCS / "llms.txt",
+        "巴芒大道是一座价值投资学习兼纪念站，讲解巴菲特、芒格、段永平几条可反复重读的道理，并指回可核出处。不是全文资料库，也不构成投资建议。\n\n"
+        + "\n".join(urls)
+        + "\n",
+    )
+
+    # sanity: no workspace paths or secrets in public tree
+    forbidden = [
+        "/workspace",
+        "gho_",
+        "ghp_",
+        "sk-",
+        "Grok Bot",
+        "cursor.bot",
+        "ayaseeri-通读/raw",
+    ]
+    offenders = []
+    for f in DOCS.rglob("*"):
+        if not f.is_file() or f.suffix in {".svg", ".woff", ".woff2", ".png"}:
+            continue
+        text = f.read_text(encoding="utf-8", errors="ignore")
+        for token in forbidden:
+            if token in text:
+                offenders.append(f"{f}: {token}")
+    if offenders:
+        raise SystemExit("forbidden tokens in public tree:\n" + "\n".join(offenders))
+
+    print(f"built {len(urls)} pages -> {DOCS}")
+
+
+if __name__ == "__main__":
+    main()
