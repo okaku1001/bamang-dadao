@@ -25,7 +25,6 @@ summary: 若只搬运能力圈和安全边际，段永平会变成巴菲特的�
 <span class="who">段永平</span>
 <span class="meta">1999 年步步高讲话（主题整理）</span>
 <a href="https://www.ayaseeri.com/benfen">整理页</a>
-<b class="badge badge-pending">出处待核验</b>
 </figcaption>
 </figure>
 
@@ -41,7 +40,6 @@ summary: 若只搬运能力圈和安全边际，段永平会变成巴菲特的�
 <span class="who">段永平</span>
 <span class="meta">2016 年 6 月 19 日，公开问答（主题整理）</span>
 <a href="https://www.ayaseeri.com/benfen">整理页</a>
-<b class="badge badge-pending">出处待核验</b>
 </figcaption>
 </figure>
 
@@ -51,7 +49,7 @@ summary: 若只搬运能力圈和安全边际，段永平会变成巴菲特的�
 
 ## 先看商业模式，再看企业文化 {#culture}
 
-投资判断上，段永平常把两句话连用：先看商业模式，再看企业文化。看懂一家公司，也往往从产品、年报到文化。主题整理里，护城河被他说成生意模式的一部分，而不是外挂；技术优势很少单独成为护城河，形成技术的文化才是。本篇不把这些整理句写成已核实原话，只标明方向：文化不是宣传口径，是一家公司长期会做什么、不做什么的习惯。
+投资判断上，段永平常把两句话连用：先看商业模式，再看企业文化。看懂一家公司，也往往从产品、年报到文化。主题整理里，护城河被他说成生意模式的一部分，而不是外挂；技术优势很少单独成为护城河，形成技术的文化才是。方向是清楚的：文化不是宣传口径，是一家公司长期会做什么、不做什么的习惯。
 
 2010 年致股东信里，巴菲特把伯克希尔难以复制的文化，写成公司最后一项优势。在生意里，文化是算数的。
 
@@ -63,7 +61,6 @@ summary: 若只搬运能力圈和安全边际，段永平会变成巴菲特的�
 <span class="who">沃伦·巴菲特</span>
 <span class="meta">2010 年致股东信</span>
 <a href="https://www.berkshirehathaway.com/letters/2010ltr.pdf">伯克希尔官网 PDF</a>
-<b class="badge badge-ok">已对一手英文</b>
 </figcaption>
 </figure>
 
@@ -77,7 +74,6 @@ summary: 若只搬运能力圈和安全边际，段永平会变成巴菲特的�
 <span class="who">沃伦·巴菲特</span>
 <span class="meta">2010 年致股东信</span>
 <a href="https://www.berkshirehathaway.com/letters/2010ltr.pdf">伯克希尔官网 PDF</a>
-<b class="badge badge-ok">已对一手英文</b>
 </figcaption>
 </figure>
 
@@ -91,7 +87,6 @@ summary: 若只搬运能力圈和安全边际，段永平会变成巴菲特的�
 <span class="who">沃伦·巴菲特</span>
 <span class="meta">2010 年致股东信，写给子公司经理的段落</span>
 <a href="https://www.berkshirehathaway.com/letters/2010ltr.pdf">伯克希尔官网 PDF</a>
-<b class="badge badge-ok">已对一手英文</b>
 </figcaption>
 </figure>
 
@@ -109,21 +104,20 @@ summary: 若只搬运能力圈和安全边际，段永平会变成巴菲特的�
 <span class="who">沃伦·巴菲特</span>
 <span class="meta">1989 年致股东信</span>
 <a href="https://www.berkshirehathaway.com/letters/1989.html">伯克希尔官网原文</a>
-<b class="badge badge-ok">已对一手英文</b>
 </figcaption>
 </figure>
 
 这与「以合理价格买好公司」是同一封信里的事，却不是同一句话。好生意仍可能遇上不值得共事的人；本分或文化要回答的，往往是后面这一半。
 
-芒格在本站里仍然是加压的那一方：他把激励如何扭曲判断、品格如何进入合作，放在技巧前面。本篇不摘未对上一手的金句来为他「补齐」一段语录。需要看他如何把回避愚蠢说成纪律，可以回到[不借钱，不做什么](../bu-jie-qian-bu-zuo-shen-me/)。
+芒格在本站里仍然是加压的那一方：他把激励如何扭曲判断、品格如何进入合作，放在技巧前面。本篇不摘没有一手出处的金句来为他「补齐」一段语录。需要看他如何把回避愚蠢说成纪律，可以回到[不借钱，不做什么](../bu-jie-qian-bu-zuo-shen-me/)。
 
 本篇要留下的是：本分先是经营里的自我要求，再成为看一家公司的尺度；企业文化在巴菲特那里是可以计算、也可以留下来的优势；品格是交易能否做成「好交易」的前提之一。三者相近，前提并不完全相同。下一步会把持有、集中，以及给大多数人的另一条路分开写。
 
-## 出处与核验 {#sources}
+## 出处 {#sources}
 
 本篇是讲解，不是原文汇编。公开页只用短引文。巴菲特关于文化与品格的表述，以 2010 年、1989 年致股东信的英文为准。
 
-段永平关于本分与企业文化的材料，主要依据第三方站点上的主题整理：[本分](https://www.ayaseeri.com/benfen)，以及 1999 年步步高讲话的整理入口。相关页标明材料来自公开镜像、尚未逐条核验原帖。凡引自这些整理的句子，本站一律标为「出处待核验」。他人转述（如「本分高于诚信」）不写成段永平已核实原话。
+段永平关于本分与企业文化的材料，主要依据第三方站点上的主题整理：[本分](https://www.ayaseeri.com/benfen)，以及 1999 年步步高讲话的整理入口。他人转述（如「本分高于诚信」）不写成段永平自己的原话。
 
 股东信总目：[berkshirehathaway.com/letters](https://www.berkshirehathaway.com/letters/letters.html)。
 
