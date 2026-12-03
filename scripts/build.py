@@ -264,16 +264,51 @@ def pill(status: str) -> str:
 
 
 
-def buffett_print(src: str) -> str:
-    """Archival print of the 1947 yearbook portrait. Do not upscale in CSS."""
+def archival_print(
+    *,
+    src: str,
+    width: int,
+    height: int,
+    who: str,
+    alt: str,
+    meta: str,
+    source_html: str,
+) -> str:
+    """Archival print at yearbook scale. Do not upscale in CSS."""
     return f"""<figure class="print">
-        <img src="{src}" width="390" height="478" alt="沃伦·巴菲特，1947 年华盛顿伍德罗·威尔逊高中毕业年鉴肖像">
+        <img src="{src}" width="{width}" height="{height}" alt="{escape(alt)}">
         <figcaption>
-          <span class="print-who">沃伦·巴菲特</span>
-          <span class="print-meta">1947 年，华盛顿 Woodrow Wilson 高中毕业年鉴</span>
-          <a class="print-source" href="https://commons.wikimedia.org/wiki/File:Warren_Buffett%27s_Senior_Yearbook_photo.jpg">来源：公有领域</a>
+          <span class="print-who">{escape(who)}</span>
+          <span class="print-meta">{escape(meta)}</span>
+          {source_html}
         </figcaption>
       </figure>"""
+
+
+def buffett_print(src: str) -> str:
+    """1947 yearbook portrait. Do not upscale in CSS."""
+    return archival_print(
+        src=src,
+        width=390,
+        height=478,
+        who="沃伦·巴菲特",
+        alt="沃伦·巴菲特，1947 年华盛顿伍德罗·威尔逊高中毕业年鉴肖像",
+        meta="1947 年，华盛顿 Woodrow Wilson 高中毕业年鉴",
+        source_html='<a class="print-source" href="https://commons.wikimedia.org/wiki/File:Warren_Buffett%27s_Senior_Yearbook_photo.jpg">来源：公有领域</a>',
+    )
+
+
+def munger_print(src: str, about_href: str) -> str:
+    """Generated archival-yearbook-style portrait. Must be labeled as generated, not a historical photo."""
+    return archival_print(
+        src=src,
+        width=390,
+        height=478,
+        who="查理·芒格",
+        alt="查理·芒格的生成图像：1940 年代美国年鉴风青年胸像，非历史照片",
+        meta="生成图像：1940 年代年鉴风青年胸像，非历史照片",
+        source_html=f'<a class="print-source" href="{about_href}">本站生成，仅作纪念陈列</a>',
+    )
 
 
 def build_home(site: dict) -> str:
@@ -296,10 +331,18 @@ def build_home(site: dict) -> str:
             f'<li><div class="path-head">{title}{pill(t["status"])}</div>'
             f'<p class="path-blurb">{escape(t["blurb"])}</p></li>'
         )
-    portrait = buffett_print(href(depth, "assets/img/portraits/buffett-1947-yearbook.jpg"))
+    portraits = (
+        '<div class="arrival-prints">'
+        + buffett_print(href(depth, "assets/img/portraits/buffett-1947-yearbook.jpg"))
+        + munger_print(
+            href(depth, "assets/img/portraits/munger-young-yearbook-generated.jpg"),
+            href(depth, "about/#portraits"),
+        )
+        + "</div>"
+    )
     content = f"""
     <div class="arrival">
-      {portrait}
+      {portraits}
       <div class="arrival-copy">
         <p class="kicker"><span class="lamp" aria-hidden="true"></span>学习 · 纪念</p>
         <h1>巴芒大道</h1>
@@ -307,6 +350,7 @@ def build_home(site: dict) -> str:
         <div class="start">
           <p class="label">从这里读起</p>
           <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
+          <p class="start-more muted">先读总纲，再沿下面已经写成的主题小径走下去。</p>
         </div>
       </div>
     </div>
@@ -405,7 +449,7 @@ def themes_extra(site: dict, depth: int) -> str:
         )
     note = (
         '<p class="muted afterword">帕伯莱只作为实践对照出现在已写成的讲解里，'
-        "不并列为第四条主线。对照性的仓位判断，会在「持有，以及普通人的路径」里分开写。</p>"
+        "不并列为第四条主线。对照性的仓位判断，已在「持有，以及普通人的路径」里分开写。</p>"
     )
     return f'<ul class="theme-list">{"".join(items)}</ul>{note}'
 
@@ -448,6 +492,12 @@ def person_page(meta: dict, body_html: str) -> str:
     if meta.get("slug") == "buffett":
         portrait = buffett_print(href(depth, "assets/img/portraits/buffett-1947-yearbook.jpg"))
         person_class += " page-person-buffett"
+    elif meta.get("slug") == "munger":
+        portrait = munger_print(
+            href(depth, "assets/img/portraits/munger-young-yearbook-generated.jpg"),
+            href(depth, "about/#portraits"),
+        )
+        person_class += " page-person-munger"
     content = f"""
     <div class="sheet">
       <article class="page">
@@ -536,14 +586,14 @@ def main() -> None:
     urls = [f"{SITE_ORIGIN}/"]
     write(DOCS / "index.html", build_home(site))
 
-    essay_path = CONTENT / "essays" / "mai-gu-piao-jiu-shi-mai-gong-si.md"
-    meta, body = parse_frontmatter(read(essay_path))
-    body_html, toc = md_to_html(body)
-    write(
-        DOCS / "essays" / meta["slug"] / "index.html",
-        build_essay(meta, body_html, toc),
-    )
-    urls.append(f"{SITE_ORIGIN}/essays/{meta['slug']}/")
+    for essay_path in sorted((CONTENT / "essays").glob("*.md")):
+        meta, body = parse_frontmatter(read(essay_path))
+        body_html, toc = md_to_html(body)
+        write(
+            DOCS / "essays" / meta["slug"] / "index.html",
+            build_essay(meta, body_html, toc),
+        )
+        urls.append(f"{SITE_ORIGIN}/essays/{meta['slug']}/")
 
     # standard pages
     about_meta, about_body = parse_frontmatter(read(CONTENT / "pages" / "about.md"))

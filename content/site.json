@@ -31,32 +31,37 @@
     {
       "id": "circle-margin",
       "title": "能力圈与安全边际",
-      "status": "soon",
-      "blurb": "边界比圈子的大小更要紧。安全边际是不是只等于更便宜的价格，以及看懂之后该不该为好公司付得更高。"
+      "status": "open",
+      "blurb": "边界比圈子的大小更要紧。安全边际是不是只等于更便宜的价格，以及看懂之后该不该为好公司付得更高。",
+      "href": "essays/neng-li-quan-yu-an-quan-bian-ji/"
     },
     {
       "id": "stop-doing",
       "title": "不借钱，不做什么",
-      "status": "soon",
-      "blurb": "可学的常常是回避：不做空、不用保证金、不在看不懂的地方出手。杠杆的问题往往不是概率，是一次之后你就不在场了。"
+      "status": "open",
+      "blurb": "可学的常常是回避：不做空、不用保证金、不在看不懂的地方出手。杠杆的问题往往不是概率，是一次之后你就不在场了。",
+      "href": "essays/bu-jie-qian-bu-zuo-shen-me/"
     },
     {
       "id": "benfen",
       "title": "本分与文化",
-      "status": "soon",
-      "blurb": "段永平最独特、又与巴芒相接的部分：先看商业模式，再看企业文化；本分怎样回到对一家公司的判断。"
+      "status": "open",
+      "blurb": "段永平最独特、又与巴芒相接的部分：先看商业模式，再看企业文化；本分怎样回到对一家公司的判断。",
+      "href": "essays/ben-fen-yu-wen-hua/"
     },
     {
       "id": "holding",
       "title": "持有，以及普通人的路径",
-      "status": "soon",
-      "blurb": "价值投资不等于长期持有，集中也不是每个人的默认办法。巴菲特 2013 年的遗嘱、段永平后来的配置说法，以及对照者的仓位判断，必须分开写。"
+      "status": "open",
+      "blurb": "价值投资不等于长期持有，集中也不是每个人的默认办法。巴菲特 2013 年的遗嘱、段永平后来的配置说法，以及对照者的仓位判断，必须分开写。",
+      "href": "essays/chi-you-yi-ji-pu-tong-ren-de-lu-jing/"
     },
     {
       "id": "mistakes",
       "title": "错误与修正",
-      "status": "soon",
-      "blurb": "纺织与捡烟蒂、圈内机会的犹豫、后来修正的投资。同一条道理会在下一笔错误里被重新说清楚。"
+      "status": "open",
+      "blurb": "纺织与捡烟蒂、圈内机会的犹豫、后来修正的投资。同一条道理会在下一笔错误里被重新说清楚。",
+      "href": "essays/cuo-wu-yu-xiu-zheng/"
     }
   ],
   "years": [
@@ -74,10 +79,48 @@
       "source_label": "伯克希尔官网原文"
     },
     {
+      "year": "1992",
+      "title": "安全边际写进买入价",
+      "text": "致股东信把安全边际原则称为投资成功的基石：算出的价值若只比价格高出一点，就不感兴趣。这是价格纪律，后面还要与能力圈放到一起读。",
+      "href": "essays/neng-li-quan-yu-an-quan-bian-ji/#margin",
+      "source": "https://www.berkshirehathaway.com/letters/1992.html",
+      "source_label": "伯克希尔官网原文"
+    },
+    {
+      "year": "1996",
+      "title": "能力圈的边界，以及十年",
+      "text": "致股东信写明：圈子的大小并不十分重要，知道边界才至关重要。同信还把持有收成一句硬话：若不愿持有一只股票十年，就不必考虑持有它十分钟。",
+      "href": "essays/neng-li-quan-yu-an-quan-bian-ji/#boundary",
+      "source": "https://www.berkshirehathaway.com/letters/1996.html",
+      "source_label": "伯克希尔官网原文"
+    },
+    {
       "year": "1998",
       "title": "佛罗里达大学演讲",
       "text": "巴菲特再次把投资讲成买下公司的一部分。本站第一篇只述及场合与大意，未把未核对的中译当作英文原话。",
       "href": "essays/mai-gu-piao-jiu-shi-mai-gong-si/#lineage"
+    },
+    {
+      "year": "2007",
+      "title": "Dexter：用好股票买来的最差交易",
+      "text": "致股东信把 1993 年收购 Dexter 鞋业写成迄今最差的一笔：用伯克希尔股票支付，把一个错误放大成几十亿美元的代价。",
+      "href": "essays/cuo-wu-yu-xiu-zheng/#dexter",
+      "source": "https://www.berkshirehathaway.com/letters/2007ltr.pdf",
+      "source_label": "伯克希尔官网 PDF"
+    },
+    {
+      "year": "2010",
+      "title": "杠杆会给出零，文化会留下",
+      "text": "致股东信写下杠杆的成瘾与毁灭：一连串正数遇到一个零就会消失。同信也把伯克希尔难以复制的文化，写成即使他和查理离开也会留下来的东西。",
+      "href": "essays/bu-jie-qian-bu-zuo-shen-me/#no-leverage",
+      "source": "https://www.berkshirehathaway.com/letters/2010ltr.pdf",
+      "source_label": "伯克希尔官网 PDF"
+    },
+    {
+      "year": "2011",
+      "title": "可学的是他不做什么",
+      "text": "段永平把「学巴菲特最重要、也最能够学的」，收成他不做什么：每个人能力圈不同，学他正在做什么往往学不像。目前仍标为待核。",
+      "href": "essays/bu-jie-qian-bu-zuo-shen-me/#learn-what-not"
     },
     {
       "year": "2010–2013",
