@@ -62,10 +62,34 @@
     var rec = d.essays[id];
     if (rec && typeof rec.scroll === "number" && rec.scroll > 80 && !location.hash) {
       window.scrollTo(0, rec.scroll);
+      placeResumeMark(rec.scroll);
     }
     measure();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
+  }
+
+
+  function placeResumeMark(savedScroll) {
+    if (document.querySelector(".resume-here")) return;
+    var prose = document.querySelector(".prose");
+    if (!prose) return;
+    var y0 = (typeof savedScroll === "number" ? savedScroll : window.scrollY) + 96;
+    var children = prose.children;
+    var target = null;
+    for (var i = 0; i < children.length; i++) {
+      var y = children[i].getBoundingClientRect().top + window.scrollY;
+      if (y >= y0) {
+        target = children[i];
+        break;
+      }
+    }
+    if (!target) return;
+    var mark = document.createElement("p");
+    mark.className = "resume-here";
+    mark.setAttribute("role", "status");
+    mark.textContent = "上次读到这里";
+    target.parentNode.insertBefore(mark, target);
   }
 
   function highlightToc() {

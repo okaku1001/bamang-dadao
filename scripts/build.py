@@ -168,6 +168,72 @@ def href(depth: int, target: str) -> str:
     return prefix(depth) + target
 
 
+
+CN_ORD = "一二三四五六七八九十"
+
+
+def cn_ordinal(n: int) -> str:
+    if 1 <= n <= 10:
+        return CN_ORD[n - 1]
+    return str(n)
+
+
+def social_head(title: str, description: str, canonical: str) -> str:
+    image = f"{SITE_ORIGIN}/assets/img/og-card.png"
+    return f"""  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="巴芒大道">
+  <meta property="og:title" content="{escape(title)}">
+  <meta property="og:description" content="{escape(description)}">
+  <meta property="og:url" content="{escape(canonical)}">
+  <meta property="og:image" content="{escape(image)}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="巴芒大道">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{escape(title)}">
+  <meta name="twitter:description" content="{escape(description)}">
+  <meta name="twitter:image" content="{escape(image)}">
+"""
+
+
+def rel_adjacent(prev_url: str = "", next_url: str = "") -> str:
+    bits = []
+    if prev_url:
+        bits.append(f'  <link rel="prev" href="{escape(prev_url)}">')
+    if next_url:
+        bits.append(f'  <link rel="next" href="{escape(next_url)}">')
+    return "\n".join(bits)
+
+
+def essay_place(seq: list[dict], slug: str) -> tuple[str, str, str]:
+    """Kicker with path position, plus absolute prev/next URLs."""
+    idx = next((i for i, item in enumerate(seq) if item["slug"] == slug), -1)
+    if idx < 0:
+        return '<p class="article-kicker">讲解</p>', "", ""
+    kicker = (
+        '<p class="article-kicker">讲解'
+        f'<span class="kicker-place">主题小径 其{cn_ordinal(idx + 1)}</span></p>'
+    )
+    prev_url = f"{SITE_ORIGIN}/{seq[idx - 1]['href']}" if idx > 0 else ""
+    next_url = f"{SITE_ORIGIN}/{seq[idx + 1]['href']}" if idx + 1 < len(seq) else ""
+    return kicker, prev_url, next_url
+
+
+def person_adjacent(people: list[dict], slug: str) -> tuple[str, str]:
+    idx = next((i for i, person in enumerate(people) if person.get("slug") == slug), -1)
+    if idx < 0:
+        return "", ""
+    prev_url = (
+        f"{SITE_ORIGIN}/people/{people[idx - 1]['slug']}/" if idx > 0 else ""
+    )
+    next_url = (
+        f"{SITE_ORIGIN}/people/{people[idx + 1]['slug']}/"
+        if idx + 1 < len(people)
+        else ""
+    )
+    return prev_url, next_url
+
+
 def render_base(
     *,
     title: str,
@@ -214,6 +280,7 @@ def render_base(
   <link rel="stylesheet" href="{p}assets/css/site.css{ASSET_Q}">
   <link rel="icon" href="{p}assets/img/lamp.svg{ASSET_Q}" type="image/svg+xml">
   <meta name="theme-color" content="#bdc6c1">
+{social_head(title, description, canonical)}
   {extra_head}
 </head>
 <body class="{body_class}"{essay_attr}>
@@ -467,12 +534,13 @@ def build_essay(meta: dict, body_html: str, toc: list[dict], seq: list[dict] | N
     first_slug = seq[0]["slug"] if seq else meta["slug"]
     nav_id = "essay" if meta["slug"] == first_slug else "themes"
     trail = essay_trail(seq, meta["slug"], depth)
+    kicker, prev_url, next_url = essay_place(seq, meta["slug"])
     content = f"""
     <div class="essay-layout">
       {toc_html(toc)}
       <div class="sheet">
       <article class="article">
-        <p class="article-kicker">讲解</p>
+        {kicker}
         <h1>{escape(meta["title"])}</h1>
         <p class="lead">{escape(meta.get("summary") or meta.get("description") or "")}</p>
         <div class="prose">
@@ -493,6 +561,7 @@ def build_essay(meta: dict, body_html: str, toc: list[dict], seq: list[dict] | N
         canonical=f"{SITE_ORIGIN}/essays/{meta['slug']}/",
         essay_id=meta["slug"],
         toc=toc,
+        extra_head=rel_adjacent(prev_url, next_url),
     )
 
 
@@ -584,6 +653,7 @@ def person_page(meta: dict, body_html: str, people: list[dict] | None = None) ->
         )
         person_class += " page-person-munger"
     trail = person_trail(people or [], meta["slug"], depth)
+    prev_url, next_url = person_adjacent(people or [], meta["slug"])
     content = f"""
     <div class="sheet">
       <article class="page">
@@ -606,6 +676,7 @@ def person_page(meta: dict, body_html: str, people: list[dict] | None = None) ->
         nav_id="people",
         content=content,
         canonical=f"{SITE_ORIGIN}/people/{meta['slug']}/",
+        extra_head=rel_adjacent(prev_url, next_url),
     )
 
 

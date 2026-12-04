@@ -460,6 +460,30 @@ main { display: block; }
   line-height: 1.28;
   letter-spacing: 0.08em;
   margin: 0 0 1.15rem;
+  text-wrap: balance;
+}
+.article-kicker .kicker-place::before {
+  content: " · ";
+  letter-spacing: 0.12em;
+}
+.resume-here {
+  margin: 1.85em 0 1.6em;
+  text-align: center;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  line-height: 1;
+}
+.resume-here::before,
+.resume-here::after {
+  content: "";
+  display: inline-block;
+  width: 2.2em;
+  height: 1px;
+  margin: 0 0.75em;
+  vertical-align: middle;
+  background: var(--line);
 }
 .lead {
   margin: 0 0 2.15rem;
@@ -835,11 +859,33 @@ body.toc-open .toc-backdrop {
 }
 
 @media print {
-  .site-head, .progress, .toc, .toc-btn, .hl-bar, .site-foot { display: none !important; }
+  @page { margin: 16mm 14mm; }
+  .skip, .site-head, .progress, .toc, .toc-btn, .hl-bar, .site-foot, .resume-here {
+    display: none !important;
+  }
   .essay-layout { display: block; }
-  body { background: white; color: black; }
-  .sheet { box-shadow: none; margin: 0; }
-  a { color: inherit; }
+  body { background: #fff; color: #111; }
+  .sheet {
+    box-shadow: none;
+    margin: 0;
+    max-width: none;
+    width: auto;
+    padding: 0;
+  }
+  .article h1, .page h1 { letter-spacing: 0.06em; }
+  a { color: inherit; text-decoration: none; }
+  .prose a[href^="http"]::after,
+  .cite a[href^="http"]::after,
+  figcaption a[href^="http"]::after {
+    content: "（" attr(href) "）";
+    font-size: 0.85em;
+    letter-spacing: 0;
+    color: #444;
+    word-break: break-all;
+  }
+  .cite, figure, .print, .trail-next { break-inside: avoid; }
+  h1, h2 { break-after: avoid; }
+  .prose p, .lead { orphans: 3; widows: 3; }
 }
 
 /* —— 首页庭院：两张档案肖像对称安放，再进入文字 —— */
