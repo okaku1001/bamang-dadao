@@ -28,7 +28,7 @@
 
 ## 字体
 
-- **显示**：仅用于站名、文章大标题、年表里的年份大字。栈：`"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Source Serif Pro", Georgia, serif`。不外挂整套中文 web 字体。站名与文章标题要有分量：字号稍大，字距打开，标题上下留出足够的空白，不要怯意地贴着正文。
+- **显示**：仅用于站名、文章大标题（h1）、年表里的年份大字。篇内小标题用正文无衬线，避免一篇里出现第二处衬线。栈：`"Noto Serif CJK SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", "Source Serif Pro", Georgia, serif`。不外挂整套中文 web 字体。站名与文章标题要有分量：字号稍大，字距打开，标题上下留出足够的空白，不要怯意地贴着正文。
 - **正文与界面**：系统中文无衬线栈：`"Noto Sans CJK SC", "Source Han Sans SC", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans", system-ui, sans-serif`。正文字号约 18–19px，行高约 1.85，段距舒展。
 - 中文阅读栏宽约 40 个汉字（约 `40rem`），不拉到英文习惯里的 65–75 字符那么宽。英文短引文可随中文栏走。
 - 眉题（学习 · 纪念、讲解、三人、从这里读起）更静：略小、字距更开，不用加粗喊叫。

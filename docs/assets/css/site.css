@@ -170,10 +170,14 @@ button:focus-visible {
   font: inherit;
   font-size: 0.84rem;
   letter-spacing: 0.08em;
-  padding: 0;
+  padding: 0.35rem 0;
+  min-height: 2.5rem;
   cursor: pointer;
   display: none;
   white-space: nowrap;
+}
+body.toc-open {
+  overflow: hidden;
 }
 
 main { display: block; }
@@ -226,7 +230,9 @@ main { display: block; }
   margin: 0 0 2.6rem;
   font-size: 1.05rem;
   max-width: 32.5em;
+  text-wrap: pretty;
 }
+.nowrap { white-space: nowrap; }
 
 .start {
   margin: 0 0 2.6rem;
@@ -257,14 +263,22 @@ main { display: block; }
 }
 
 .resume {
-  margin: 0 0 2.6rem;
-  padding: 1rem 0;
-  border-top: 1px solid var(--line);
-  border-bottom: 1px solid var(--line);
+  margin: 2.1rem 0 0;
+  padding: 0.15rem 0 0.15rem 1.15rem;
+  border-left: 2px solid var(--accent);
   background: transparent;
 }
+.arrival-copy .resume a,
 .resume a { color: var(--ink); }
+.arrival-copy .resume a,
+.resume a {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  line-height: 1.45;
+  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
+}
 .resume a:hover { color: var(--accent-deep); }
+.resume-meta { margin: 0.35rem 0 0; font-size: 0.92rem; }
 
 .section-label { margin: 0 0 0.35rem; }
 
@@ -429,11 +443,11 @@ main { display: block; }
 .prose > p { margin: 0 0 1.15em; }
 .prose > p:last-child { margin-bottom: 0; }
 .prose h2 {
-  font-family: var(--font-display);
-  font-size: 1.32rem;
+  font-family: var(--font-body);
+  font-size: 1.22rem;
   font-weight: 600;
-  letter-spacing: 0.05em;
-  line-height: 1.35;
+  letter-spacing: 0.02em;
+  line-height: 1.4;
   margin: 2.5em 0 0.85em;
 }
 .prose h3 {
@@ -478,25 +492,6 @@ main { display: block; }
 }
 .cite .who { color: var(--ink); font-weight: 600; }
 
-.badge {
-  font-weight: 500;
-  font-size: 0.72rem;
-  letter-spacing: 0.06em;
-  padding: 0 0.35rem;
-  border: 1px solid var(--line);
-  line-height: 1.55;
-}
-.badge-ok {
-  color: var(--accent-deep);
-  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
-  background: transparent;
-}
-.badge-pending {
-  color: #5a4a2e;
-  border-color: color-mix(in srgb, #5a4a2e 28%, var(--line));
-  background: color-mix(in srgb, #ece6d8 55%, var(--paper));
-}
-
 mark, .hl {
   background: var(--mark);
   color: inherit;
@@ -511,6 +506,38 @@ mark, .hl {
   color: var(--muted);
   font-size: 0.92rem;
 }
+
+.essay-trail {
+  margin: 2.8rem 0 0;
+  padding: 1.35rem 0 0;
+  border-top: 1px solid var(--line);
+}
+.essay-trail .label {
+  display: block;
+  margin: 0 0 0.35rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+.essay-trail .trail-next {
+  margin: 0 0 0.7rem;
+}
+.essay-trail .trail-next a {
+  font-family: var(--font-display);
+  font-size: 1.28rem;
+  line-height: 1.4;
+  color: var(--ink);
+  text-decoration-color: color-mix(in srgb, var(--ink) 28%, transparent);
+}
+.essay-trail .trail-next a:hover { color: var(--accent-deep); }
+.essay-trail .trail-more {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.essay-trail .trail-more a { color: var(--muted); }
+.essay-trail .trail-more a:hover { color: var(--accent-deep); }
 
 /* 目录抽屉（窄屏） */
 .toc-backdrop { display: none; }
@@ -587,10 +614,10 @@ body.toc-open .toc-backdrop {
 /* 划线工具条 */
 .hl-bar {
   position: absolute;
-  z-index: 18;
+  z-index: 28;
   display: flex;
-  gap: 0.35rem;
-  padding: 0.25rem;
+  gap: 0.2rem;
+  padding: 0.2rem;
   background: var(--ink);
   color: var(--paper);
   box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 18%, transparent);
@@ -603,7 +630,8 @@ body.toc-open .toc-backdrop {
   font: inherit;
   font-size: 0.8rem;
   letter-spacing: 0.06em;
-  padding: 0.2rem 0.5rem;
+  padding: 0.45rem 0.7rem;
+  min-height: 2.4rem;
   cursor: pointer;
 }
 .hl-bar button:hover { background: color-mix(in srgb, var(--paper) 12%, transparent); }
@@ -664,6 +692,12 @@ body.toc-open .toc-backdrop {
     flex: 1 1 100%;
     justify-content: space-between;
     gap: 0.2rem 0.5rem;
+  }
+  .nav a {
+    padding: 0.45rem 0.1rem;
+    min-height: 2.5rem;
+    display: inline-flex;
+    align-items: center;
   }
   html { scroll-padding-top: 6.5rem; }
   .sheet {
@@ -775,6 +809,14 @@ body.toc-open .toc-backdrop {
 .arrival-copy .aim { margin-bottom: 2.4rem; }
 .arrival-copy .start { margin-bottom: 0; }
 .arrival-copy .start-more { margin-top: 0.7rem; font-size: 0.95rem; }
+.start .start-more a {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.start .start-more a:hover { color: var(--accent-deep); }
 
 .page-person-buffett .print,
 .page-person-munger .print {

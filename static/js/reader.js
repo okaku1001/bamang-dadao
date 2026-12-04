@@ -74,11 +74,15 @@
       if (el) heads.push({ el: el, a: a });
     });
     var current = heads[0] && heads[0].a;
-    var y = window.scrollY + 120;
+    var line = 140;
     heads.forEach(function (h) {
-      if (h.el.offsetTop <= y) current = h.a;
+      if (h.el.getBoundingClientRect().top <= line) current = h.a;
     });
     links.forEach(function (a) { a.classList.toggle("is-current", a === current); });
+  }
+
+  function narrowEssay() {
+    return window.matchMedia("(max-width: 980px)").matches;
   }
 
   function initTocDrawer() {
@@ -97,21 +101,26 @@
       toc.setAttribute("tabindex", "-1");
       toc.focus();
     }
-    function close() {
+    function close(opts) {
+      if (!document.body.classList.contains("toc-open")) return;
       document.body.classList.remove("toc-open");
       btn.setAttribute("aria-expanded", "false");
+      if (!opts || opts.restore !== false) btn.focus();
     }
     btn.addEventListener("click", function () {
-      if (document.body.classList.contains("toc-open")) close();
+      if (document.body.classList.contains("toc-open")) close({ restore: false });
       else open();
     });
-    backdrop.addEventListener("click", close);
+    backdrop.addEventListener("click", function () { close(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();
     });
     toc.addEventListener("click", function (e) {
       var a = e.target.closest("a");
-      if (a && window.matchMedia("(max-width: 900px)").matches) close();
+      if (a && narrowEssay()) close({ restore: false });
+    });
+    window.addEventListener("resize", function () {
+      if (!narrowEssay()) close({ restore: false });
     });
   }
 
@@ -143,8 +152,28 @@
     var bar = document.createElement("div");
     bar.className = "hl-bar";
     bar.hidden = true;
-    bar.innerHTML = '<button type="button" data-act="mark">划线</button><button type="button" data-act="clear">取消</button>';
+    bar.setAttribute("role", "toolbar");
+    bar.setAttribute("aria-label", "划线");
+    bar.innerHTML = '<button type="button" data-act="mark">划线</button><button type="button" data-act="clear">去掉划线</button>';
     document.body.appendChild(bar);
+
+    function collapse(s) {
+      return String(s || "").replace(/\s+/g, " ").trim();
+    }
+    function findInHay(hay, needle, prefix) {
+      var n = collapse(needle);
+      if (!n) return -1;
+      if (prefix) {
+        var bundled = collapse(prefix + needle);
+        var p = collapse(hay).indexOf(bundled);
+        if (p !== -1) {
+          /* map collapsed index back approximately via raw search of needle */
+          var raw = hay.indexOf(needle);
+          if (raw !== -1) return raw;
+        }
+      }
+      return hay.indexOf(needle);
+    }
 
     function applyAll() {
       clearMarks(root);
@@ -166,12 +195,14 @@
       var hay = scope.textContent;
       var needle = item.text;
       if (!needle) return;
-      var start = 0;
-      if (item.prefix) {
-        var p = hay.indexOf(item.prefix + needle);
-        if (p !== -1) start = p + item.prefix.length;
-        else start = hay.indexOf(needle);
-      } else start = hay.indexOf(needle);
+      var start = findInHay(hay, needle, item.prefix);
+      if (start < 0 && collapse(needle) !== needle) {
+        /* fall back: first occurrence of collapsed match is skipped if raw differs */
+        start = hay.indexOf(collapse(needle));
+      }
+      if (item.prefix && start >= 0 && hay.substr(start, needle.length) !== needle) {
+        start = hay.indexOf(needle);
+      }
       if (start < 0) return;
       var end = start + needle.length;
       var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, null);
@@ -216,10 +247,16 @@
     function placeBar(range) {
       var rect = range.getBoundingClientRect();
       bar.hidden = false;
-      var top = window.scrollY + rect.top - bar.offsetHeight - 8;
+      var head = document.querySelector(".site-head");
+      var headBottom = head ? head.getBoundingClientRect().bottom : 8;
+      var gap = 8;
+      var top = window.scrollY + rect.top - bar.offsetHeight - gap;
+      var minTop = window.scrollY + Math.max(gap, headBottom + gap);
+      if (top < minTop) top = window.scrollY + rect.bottom + gap;
       var left = window.scrollX + rect.left + rect.width / 2 - bar.offsetWidth / 2;
-      bar.style.top = Math.max(window.scrollY + 8, top) + "px";
-      bar.style.left = Math.max(8, left) + "px";
+      var maxLeft = window.scrollX + window.innerWidth - bar.offsetWidth - gap;
+      bar.style.top = Math.max(minTop, top) + "px";
+      bar.style.left = Math.max(window.scrollX + gap, Math.min(left, maxLeft)) + "px";
     }
 
     function hideBar() { bar.hidden = true; }
@@ -237,27 +274,35 @@
       }, 0);
     }, { passive: true });
     document.addEventListener("scroll", hideBar, { passive: true });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && !bar.hidden) hideBar();
+    });
 
     bar.addEventListener("mousedown", function (e) { e.preventDefault(); });
     bar.addEventListener("click", function (e) {
       var act = e.target.getAttribute("data-act");
       var cur = currentSelection();
       if (!cur) { hideBar(); return; }
-      var raw = cur.text;
+      var hay = root.textContent;
+      var exact = cur.text;
+      var idx = hay.indexOf(exact);
+      var stored = exact;
+      if (idx < 0) {
+        stored = collapse(exact);
+        idx = hay.indexOf(stored);
+      }
       var d = state();
       var list = d.highlights[id] || [];
       if (act === "mark") {
-        var hay = root.textContent;
-        var idx = hay.indexOf(raw);
-        list = list.filter(function (x) { return x.text !== raw; });
+        list = list.filter(function (x) { return x.text !== stored && x.text !== exact; });
         list.push({
-          text: raw,
-          prefix: idx >= 0 ? snippet(hay, idx, raw.length, true) : "",
-          suffix: idx >= 0 ? snippet(hay, idx, raw.length, false) : ""
+          text: stored,
+          prefix: idx >= 0 ? snippet(hay, idx, stored.length, true) : "",
+          suffix: idx >= 0 ? snippet(hay, idx, stored.length, false) : ""
         });
       } else if (act === "clear") {
         list = list.filter(function (x) {
-          return raw.indexOf(x.text) === -1 && x.text.indexOf(raw) === -1;
+          return stored.indexOf(x.text) === -1 && x.text.indexOf(stored) === -1;
         });
       }
       d.highlights[id] = list;

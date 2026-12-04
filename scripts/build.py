@@ -263,6 +263,44 @@ def pill(status: str) -> str:
     return '<span class="pill soon">将展开</span>'
 
 
+def essay_sequence(site: dict) -> list[dict]:
+    """Theme order, not filesystem order, so 沿路 follows the path as listed."""
+    seq = []
+    for theme in site["themes"]:
+        href_path = theme.get("href") or ""
+        if theme.get("status") != "open" or not href_path.startswith("essays/"):
+            continue
+        slug = href_path.strip("/").split("/")[-1]
+        seq.append({"slug": slug, "title": theme["title"], "href": href_path})
+    return seq
+
+
+def essay_trail(seq: list[dict], current_slug: str, depth: int) -> str:
+    idx = next((i for i, item in enumerate(seq) if item["slug"] == current_slug), -1)
+    if idx < 0:
+        return ""
+    blocks = ['<nav class="essay-trail" aria-label="前后篇目">']
+    if idx + 1 < len(seq):
+        nxt = seq[idx + 1]
+        blocks.append(
+            f'<p class="trail-next"><span class="label">下一篇</span> '
+            f'<a href="{href(depth, nxt["href"])}">{escape(nxt["title"])}</a></p>'
+        )
+    else:
+        blocks.append(
+            '<p class="trail-next"><span class="label">这一条小径</span>已经走到最后一篇。</p>'
+        )
+    more = []
+    if idx > 0:
+        prev = seq[idx - 1]
+        more.append(
+            f'<a href="{href(depth, prev["href"])}">上一篇：{escape(prev["title"])}</a>'
+        )
+    more.append(f'<a href="{href(depth, "themes/")}">主题小径</a>')
+    blocks.append(f'<p class="trail-more">{" · ".join(more)}</p></nav>')
+    return "".join(blocks)
+
+
 
 def archival_print(
     *,
@@ -352,15 +390,15 @@ def build_home(site: dict) -> str:
           <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
           <p class="start-more muted">先读总纲，再沿下面已经写成的主题小径走下去。</p>
         </div>
+        <div class="resume" id="resume-slot" hidden>
+          <p class="label">继续阅读</p>
+          <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
+          <p class="resume-meta muted"></p>
+        </div>
       </div>
     </div>
     <div class="sheet">
     <div class="home">
-      <div class="resume" id="resume-slot" hidden>
-        <p class="label">继续阅读</p>
-        <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
-        <p class="resume-meta muted"></p>
-      </div>
       <p class="section-label">三人</p>
       <ul class="doors">{"".join(doors)}</ul>
       <p class="section-label">主题小径</p>
@@ -380,8 +418,12 @@ def build_home(site: dict) -> str:
     )
 
 
-def build_essay(meta: dict, body_html: str, toc: list[dict]) -> str:
+def build_essay(meta: dict, body_html: str, toc: list[dict], seq: list[dict] | None = None) -> str:
     depth = 2
+    seq = seq or []
+    first_slug = seq[0]["slug"] if seq else meta["slug"]
+    nav_id = "essay" if meta["slug"] == first_slug else "themes"
+    trail = essay_trail(seq, meta["slug"], depth)
     content = f"""
     <div class="essay-layout">
       {toc_html(toc)}
@@ -393,6 +435,7 @@ def build_essay(meta: dict, body_html: str, toc: list[dict]) -> str:
         <div class="prose">
           {body_html}
         </div>
+        {trail}
       </article>
       </div>
     </div>
@@ -402,7 +445,7 @@ def build_essay(meta: dict, body_html: str, toc: list[dict]) -> str:
         description=meta.get("description") or "",
         depth=depth,
         body_class="page-essay",
-        nav_id="essay",
+        nav_id=nav_id,
         content=content,
         canonical=f"{SITE_ORIGIN}/essays/{meta['slug']}/",
         essay_id=meta["slug"],
@@ -528,10 +571,11 @@ def build_404() -> str:
     <div class="home">
       <p class="kicker"><span class="lamp" aria-hidden="true"></span>此页不存在</p>
       <h1>没有这一页</h1>
-      <p class="aim">它可能还没写，也可能地址写错了。可以从首页重新走。</p>
+      <p class="aim">它可能还没写，也可能地址写错了。可以从首页重新走，或从总纲和<span class="nowrap">主题小径</span>再进。</p>
       <div class="start">
         <p class="label">回到入口</p>
         <p><a href="./">巴芒大道</a></p>
+        <p class="start-more muted"><a href="./essays/mai-gu-piao-jiu-shi-mai-gong-si/">买股票就是买公司</a> · <a href="./themes/">主题小径</a></p>
       </div>
     </div>
     </div>
@@ -586,12 +630,13 @@ def main() -> None:
     urls = [f"{SITE_ORIGIN}/"]
     write(DOCS / "index.html", build_home(site))
 
+    seq = essay_sequence(site)
     for essay_path in sorted((CONTENT / "essays").glob("*.md")):
         meta, body = parse_frontmatter(read(essay_path))
         body_html, toc = md_to_html(body)
         write(
             DOCS / "essays" / meta["slug"] / "index.html",
-            build_essay(meta, body_html, toc),
+            build_essay(meta, body_html, toc, seq),
         )
         urls.append(f"{SITE_ORIGIN}/essays/{meta['slug']}/")
 
