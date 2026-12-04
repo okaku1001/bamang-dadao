@@ -343,11 +343,16 @@ def archival_print(
     source_html: str,
 ) -> str:
     """Archival print at yearbook scale. Do not upscale in CSS."""
+    meta_html = escape(meta).replace(
+        "非历史照片", '<span class="nowrap">非历史照片</span>'
+    ).replace(
+        "毕业年鉴", '<span class="nowrap">毕业年鉴</span>'
+    )
     return f"""<figure class="print">
         <img src="{src}" width="{width}" height="{height}" alt="{escape(alt)}">
         <figcaption>
           <span class="print-who">{escape(who)}</span>
-          <span class="print-meta">{escape(meta)}</span>
+          <span class="print-meta">{meta_html}</span>
           {source_html}
         </figcaption>
       </figure>"""
@@ -374,7 +379,7 @@ def munger_print(src: str, about_href: str) -> str:
         height=478,
         who="查理·芒格",
         alt="查理·芒格的生成图像：1940 年代美国年鉴风青年胸像，非历史照片",
-        meta="生成图像：1940 年代年鉴风青年胸像，非⁠历史⁠照片",
+        meta="生成图像：1940 年代年鉴风青年胸像，非历史照片",
         source_html=f'<a class="print-source" href="{about_href}">本站生成，仅作纪念陈列</a>',
     )
 
@@ -610,7 +615,7 @@ def build_404() -> str:
     <div class="home">
       <p class="kicker"><span class="lamp" aria-hidden="true"></span>此页不存在</p>
       <h1>没有这一页</h1>
-      <p class="aim">它可能还没写，也可能地址写错了。可以从首页重新走，或从总纲和<span class="nowrap">主题小径</span>再进。</p>
+      <p class="aim">它可能还没写，也可能地址写错了。可以从首页重新走，或从总纲和<span class="nowrap">主题小径再进</span>。</p>
       <div class="start">
         <p class="label">回到入口</p>
         <p><a href="./">巴芒大道</a></p>
