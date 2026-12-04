@@ -282,6 +282,7 @@ def render_base(
   <meta name="theme-color" content="#bdc6c1">
 {social_head(title, description, canonical)}
   {extra_head}
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body class="{body_class}"{essay_attr}>
   <a class="skip" href="#main">跳到正文</a>
@@ -700,7 +701,7 @@ def build_404() -> str:
         title="没有这一页 · 巴芒大道",
         description="此页不存在。",
         depth=0,
-        body_class="page-home",
+        body_class="page-home page-missing",
         nav_id="",
         content=content,
         canonical=f"{SITE_ORIGIN}/404.html",
