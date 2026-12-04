@@ -258,8 +258,9 @@ def toc_html(toc: list[dict]) -> str:
 
 
 def pill(status: str) -> str:
+    """Only mark paths not yet written; open ones need no status chrome."""
     if status == "open":
-        return '<span class="pill">可阅读</span>'
+        return ""
     return '<span class="pill soon">将展开</span>'
 
 
@@ -300,6 +301,32 @@ def essay_trail(seq: list[dict], current_slug: str, depth: int) -> str:
     blocks.append(f'<p class="trail-more">{" · ".join(more)}</p></nav>')
     return "".join(blocks)
 
+
+def person_trail(people: list[dict], current_slug: str, depth: int) -> str:
+    """Buffett → Munger → Duan, typographic, same contract as the theme path."""
+    idx = next((i for i, p in enumerate(people) if p.get("slug") == current_slug), -1)
+    if idx < 0:
+        return ""
+    blocks = ['<nav class="essay-trail" aria-label="前后人物">']
+    if idx + 1 < len(people):
+        nxt = people[idx + 1]
+        blocks.append(
+            f'<p class="trail-next"><span class="label">下一位</span> '
+            f'<a href="{href(depth, "people/" + nxt["slug"] + "/")}">{escape(nxt["name"])}</a></p>'
+        )
+    else:
+        blocks.append(
+            '<p class="trail-next"><span class="label">三人</span>已经走到最后一位。</p>'
+        )
+    more = []
+    if idx > 0:
+        prev = people[idx - 1]
+        more.append(
+            f'<a href="{href(depth, "people/" + prev["slug"] + "/")}">上一位：{escape(prev["name"])}</a>'
+        )
+    more.append(f'<a href="{href(depth, "people/")}">三人</a>')
+    blocks.append(f'<p class="trail-more">{" · ".join(more)}</p></nav>')
+    return "".join(blocks)
 
 
 def archival_print(
@@ -388,7 +415,7 @@ def build_home(site: dict) -> str:
         <div class="start">
           <p class="label">从这里读起</p>
           <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>
-          <p class="start-more muted">先读总纲，再沿下面已经写成的主题小径走下去。</p>
+          <p class="start-more muted">再沿下面已经写成的主题小径走下去。</p>
         </div>
         <div class="resume" id="resume-slot" hidden>
           <p class="label">继续阅读</p>
@@ -486,15 +513,14 @@ def themes_extra(site: dict, depth: int) -> str:
             title = f'<a class="title" href="{href(depth, t["href"])}">{escape(t["title"])}</a>'
         else:
             title = escape(t["title"])
-        items.append(
-            f'<li><h2>{title} {pill(t["status"])}</h2>'
-            f'<p class="muted">{escape(t["blurb"])}</p></li>'
-        )
+        mark = pill(t["status"])
+        head = f"<h2>{title} {mark}</h2>" if mark else f"<h2>{title}</h2>"
+        items.append(f'<li>{head}<p class="muted">{escape(t["blurb"])}</p></li>')
     note = (
         '<p class="muted afterword">帕伯莱只作为实践对照出现在已写成的讲解里，'
         "不并列为第四条主线。对照性的仓位判断，已在「持有，以及普通人的路径」里分开写。</p>"
     )
-    return f'<ul class="theme-list">{"".join(items)}</ul>{note}'
+    return f'<ol class="theme-list">{"".join(items)}</ol>{note}'
 
 
 def years_extra(site: dict, depth: int) -> str:
@@ -524,7 +550,7 @@ def people_index_extra(site: dict, depth: int) -> str:
     return f'<ul class="people-index">{"".join(items)}</ul>'
 
 
-def person_page(meta: dict, body_html: str) -> str:
+def person_page(meta: dict, body_html: str, people: list[dict] | None = None) -> str:
     role = meta.get("role") or ""
     lead = f'<p class="lead">{escape(role)}</p>' if role else ""
     en = meta.get("name_en") or ""
@@ -541,6 +567,7 @@ def person_page(meta: dict, body_html: str) -> str:
             href(depth, "about/#portraits"),
         )
         person_class += " page-person-munger"
+    trail = person_trail(people or [], meta["slug"], depth)
     content = f"""
     <div class="sheet">
       <article class="page">
@@ -551,6 +578,7 @@ def person_page(meta: dict, body_html: str) -> str:
         <div class="prose">
           {body_html}
         </div>
+        {trail}
       </article>
     </div>
     """
@@ -673,7 +701,7 @@ def main() -> None:
     for person_file in sorted((CONTENT / "people").glob("*.md")):
         pmeta, pbody = parse_frontmatter(read(person_file))
         phtml, _ = md_to_html(pbody)
-        write(DOCS / "people" / pmeta["slug"] / "index.html", person_page(pmeta, phtml))
+        write(DOCS / "people" / pmeta["slug"] / "index.html", person_page(pmeta, phtml, site["people"]))
         urls.append(f"{SITE_ORIGIN}/people/{pmeta['slug']}/")
 
     write(DOCS / "404.html", build_404())

@@ -89,6 +89,10 @@ button:focus-visible {
   background: var(--accent);
   transform-origin: left center;
 }
+/* 未开读时不露出进度细线，避免像短视频顶栏 */
+.progress:not(.is-on) {
+  visibility: hidden;
+}
 
 /* 页眉像门楣，站在石地上 */
 .site-head {
@@ -561,6 +565,24 @@ body.toc-open .toc-backdrop {
   margin: 2.1rem 0 0;
   padding: 0;
   border-top: 1px solid var(--line);
+}
+.theme-list {
+  list-style: none;
+  counter-reset: path;
+}
+.theme-list li {
+  counter-increment: path;
+}
+.theme-list h2::before {
+  content: counter(path);
+  display: inline-block;
+  min-width: 1.15em;
+  margin-right: 0.45em;
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.82em;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
 }
 .theme-list li,
 .year-list li,

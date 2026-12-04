@@ -34,7 +34,11 @@
       var max = Math.max(1, height - window.innerHeight + 80);
       var p = (window.scrollY - start + 40) / max;
       p = Math.min(1, Math.max(0, p));
-      if (bar) bar.style.width = (p * 100).toFixed(2) + "%";
+      if (bar) {
+        bar.style.width = (p * 100).toFixed(2) + "%";
+        var wrap = bar.parentElement;
+        if (wrap) wrap.classList.toggle("is-on", p > 0.02 || window.scrollY > 80);
+      }
       var d = state();
       d.essays[id] = {
         scroll: Math.round(window.scrollY),
