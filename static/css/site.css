@@ -565,6 +565,14 @@ mark, .hl {
   margin: 3.2rem 0 0;
   padding: 0;
 }
+.essay-trail .trail-sign {
+  margin: 0 0 1.05rem;
+  line-height: 0;
+}
+.essay-trail .trail-sign .lamp {
+  width: 13px;
+  height: 22px;
+}
 .essay-trail .label {
   display: block;
   margin: 0 0 0.35rem;
@@ -576,7 +584,8 @@ mark, .hl {
 .essay-trail .trail-next {
   margin: 0 0 0.7rem;
 }
-.essay-trail .trail-next a {
+.essay-trail .trail-next a,
+.essay-trail .trail-close {
   font-family: var(--font-display);
   font-size: 1.28rem;
   line-height: 1.4;
@@ -737,17 +746,20 @@ body.toc-open .toc-backdrop {
 }
 .hl-bar button:hover { background: var(--accent-soft); }
 
-@keyframes essay-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .page-essay .article .prose {
-    animation: essay-enter 0.55s ease both;
-  }
-}
+/* 全篇进场会把动作铺开。灵性只留在读完时的沿路，见 .essay-trail.is-in。 */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .page-essay .essay-trail {
+    opacity: 0;
+    transform: translateY(0.55rem);
+  }
+  .page-essay .essay-trail.is-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
 }
 
 @media (max-width: 980px) {

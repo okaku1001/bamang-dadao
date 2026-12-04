@@ -351,7 +351,10 @@ def essay_trail(seq: list[dict], current_slug: str, depth: int) -> str:
     idx = next((i for i, item in enumerate(seq) if item["slug"] == current_slug), -1)
     if idx < 0:
         return ""
-    blocks = ['<nav class="essay-trail" aria-label="前后篇目">']
+    blocks = [
+        '<nav class="essay-trail" aria-label="前后篇目">',
+        '<p class="trail-sign" aria-hidden="true"><span class="lamp"></span></p>',
+    ]
     if idx + 1 < len(seq):
         nxt = seq[idx + 1]
         blocks.append(
@@ -360,7 +363,7 @@ def essay_trail(seq: list[dict], current_slug: str, depth: int) -> str:
         )
     else:
         blocks.append(
-            '<p class="trail-next"><span class="label">这一条小径</span>已经走到最后一篇。</p>'
+            '<p class="trail-next"><span class="label">这一条小径</span> <span class="trail-close">已经走到最后一篇。</span></p>'
         )
     more = []
     if idx > 0:

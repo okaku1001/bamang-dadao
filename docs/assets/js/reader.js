@@ -345,7 +345,27 @@
     applyAll();
   }
 
+
+  function initTrailMoment() {
+    var trail = document.querySelector(".page-essay .essay-trail");
+    if (!trail) return;
+    var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduce || !("IntersectionObserver" in window)) {
+      trail.classList.add("is-in");
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        trail.classList.add("is-in");
+        io.disconnect();
+      });
+    }, { threshold: 0.4, rootMargin: "0px 0px -10% 0px" });
+    io.observe(trail);
+  }
+
   initProgressAndResume();
+  initTrailMoment();
   initTocDrawer();
   initHomeResume();
   initHighlights();
