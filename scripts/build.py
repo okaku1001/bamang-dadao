@@ -252,7 +252,10 @@ def toc_html(toc: list[dict]) -> str:
         for item in toc
     )
     return f"""<nav class="toc" id="toc" aria-label="本篇目录">
-  <h2>本篇目录</h2>
+  <div class="toc-head">
+    <h2>本篇目录</h2>
+    <button type="button" class="toc-close" aria-label="关闭目录">关闭</button>
+  </div>
   <ol>{items}</ol>
 </nav>"""
 
@@ -358,7 +361,7 @@ def buffett_print(src: str) -> str:
         height=478,
         who="沃伦·巴菲特",
         alt="沃伦·巴菲特，1947 年华盛顿伍德罗·威尔逊高中毕业年鉴肖像",
-        meta="1947 年，华盛顿 Woodrow Wilson 高中毕业年鉴",
+        meta="1947 年，华盛顿 Woodrow Wilson 高中毕业年鉴",
         source_html='<a class="print-source" href="https://commons.wikimedia.org/wiki/File:Warren_Buffett%27s_Senior_Yearbook_photo.jpg">来源：公有领域</a>',
     )
 
@@ -371,7 +374,7 @@ def munger_print(src: str, about_href: str) -> str:
         height=478,
         who="查理·芒格",
         alt="查理·芒格的生成图像：1940 年代美国年鉴风青年胸像，非历史照片",
-        meta="生成图像：1940 年代年鉴风青年胸像，非历史照片",
+        meta="生成图像：1940 年代年鉴风青年胸像，非⁠历史⁠照片",
         source_html=f'<a class="print-source" href="{about_href}">本站生成，仅作纪念陈列</a>',
     )
 
@@ -405,13 +408,21 @@ def build_home(site: dict) -> str:
         )
         + "</div>"
     )
+    aim_html = (
+        escape(site["aim"])
+        .replace("讲清楚", '<span class="nowrap">讲清楚</span>')
+        .replace(
+            "并指回可⁠核的出处。",
+            '<span class="nowrap">并指回可⁠核的出处。</span>',
+        )
+    )
     content = f"""
     <div class="arrival">
       {portraits}
       <div class="arrival-copy">
         <p class="kicker"><span class="lamp" aria-hidden="true"></span>学习 · 纪念</p>
         <h1>巴芒大道</h1>
-        <p class="aim">{escape(site["aim"])}</p>
+        <p class="aim">{aim_html}</p>
         <div class="start">
           <p class="label">从这里读起</p>
           <p><a href="{href(depth, "essays/mai-gu-piao-jiu-shi-mai-gong-si/")}">买股票就是买公司</a></p>

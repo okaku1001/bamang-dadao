@@ -115,6 +115,8 @@
       if (document.body.classList.contains("toc-open")) close({ restore: false });
       else open();
     });
+    var closeBtn = toc.querySelector(".toc-close");
+    if (closeBtn) closeBtn.addEventListener("click", function () { close(); });
     backdrop.addEventListener("click", function () { close(); });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape") close();

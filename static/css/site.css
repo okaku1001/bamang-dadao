@@ -18,7 +18,7 @@
   --side: 14.5rem;
   --gap: 1.75rem;
   --pad: 1.25rem;
-  --header-h: 3.6rem;
+  --header-h: 3.4rem;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -37,12 +37,6 @@ body {
   min-height: 100vh;
   text-rendering: optimizeLegibility;
   background-color: var(--bg);
-  background-image: radial-gradient(
-    ellipse 90% 42% at 50% -8%,
-    color-mix(in srgb, var(--paper) 32%, transparent),
-    transparent 70%
-  );
-  background-attachment: fixed;
 }
 
 [hidden] { display: none !important; }
@@ -104,13 +98,13 @@ button:focus-visible {
 .site-head-inner {
   max-width: calc(var(--side) + var(--gap) + var(--sheet-width));
   margin: 0 auto;
-  padding: 0.85rem var(--pad) 0.7rem;
+  padding: 0.7rem var(--pad) 0.6rem;
   min-height: var(--header-h);
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
   gap: 1rem 1.5rem;
-  border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
 }
 
 .brand {
@@ -190,11 +184,11 @@ main { display: block; }
 .sheet {
   background: var(--paper);
   max-width: var(--sheet-width);
-  margin: 1.35rem auto 3.25rem;
+  margin: 1.75rem auto 3.5rem;
   padding: var(--sheet-pad-y) var(--sheet-pad-x) 3.4rem;
   box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ink) 4%, transparent),
-    0 12px 36px color-mix(in srgb, var(--ink) 8%, transparent);
+    0 1px 0 color-mix(in srgb, var(--ink) 5%, transparent),
+    0 18px 40px color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .site-foot {
@@ -384,7 +378,7 @@ main { display: block; }
   padding: 0 var(--pad);
 }
 .essay-layout .sheet {
-  margin: 1.35rem 0 3.25rem;
+  margin: 1.75rem 0 3.5rem;
   max-width: none;
   width: 100%;
 }
@@ -549,12 +543,34 @@ body.toc-open .toc-backdrop {
   display: block;
   position: fixed;
   inset: 0;
-  background: color-mix(in srgb, var(--ink) 28%, transparent);
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
   z-index: 24;
   border: 0;
   padding: 0;
   cursor: pointer;
 }
+.toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0 0 0.85rem;
+}
+.toc-head h2 { margin: 0; }
+.toc-close {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  padding: 0.2rem 0;
+  min-height: 2.5rem;
+  cursor: pointer;
+  display: none;
+}
+.toc-close:hover { color: var(--accent-deep); }
 
 /* 页型：关于、主题、年表、三人 */
 .page { max-width: var(--measure); margin: 0 auto; }
@@ -638,25 +654,26 @@ body.toc-open .toc-backdrop {
   position: absolute;
   z-index: 28;
   display: flex;
-  gap: 0.2rem;
-  padding: 0.2rem;
-  background: var(--ink);
-  color: var(--paper);
-  box-shadow: 0 4px 16px color-mix(in srgb, var(--ink) 18%, transparent);
+  gap: 0;
+  padding: 0.15rem;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .hl-bar button {
   appearance: none;
   border: 0;
   background: transparent;
-  color: var(--paper);
+  color: var(--ink);
   font: inherit;
   font-size: 0.8rem;
   letter-spacing: 0.06em;
-  padding: 0.45rem 0.7rem;
+  padding: 0.45rem 0.75rem;
   min-height: 2.4rem;
   cursor: pointer;
 }
-.hl-bar button:hover { background: color-mix(in srgb, var(--paper) 12%, transparent); }
+.hl-bar button:hover { background: var(--accent-soft); }
 
 @keyframes essay-enter {
   from { opacity: 0; transform: translateY(8px); }
@@ -687,15 +704,18 @@ body.toc-open .toc-backdrop {
     top: 0;
     left: 0;
     bottom: 0;
-    width: min(19rem, 86vw);
+    width: min(19.5rem, 86vw);
     z-index: 26;
     background: var(--paper);
-    padding: 1.4rem 1.15rem 2rem;
+    padding: 1.75rem 1.35rem 2.25rem;
     max-height: none;
     transform: translateX(-102%);
-    box-shadow: 4px 0 24px color-mix(in srgb, var(--ink) 10%, transparent);
+    box-shadow:
+      1px 0 0 color-mix(in srgb, var(--ink) 10%, transparent),
+      16px 0 40px color-mix(in srgb, var(--ink) 8%, transparent);
   }
   body.toc-open .toc { transform: translateX(0); }
+  .toc-close { display: inline-flex; align-items: center; }
 }
 @media (max-width: 980px) and (prefers-reduced-motion: no-preference) {
   .toc { transition: transform 0.28s ease; }
@@ -768,7 +788,7 @@ body.toc-open .toc-backdrop {
 .arrival {
   max-width: calc(var(--side) + var(--gap) + var(--sheet-width));
   margin: 0 auto;
-  padding: 3.4rem var(--pad) 3.2rem;
+  padding: 4.4rem var(--pad) 3.6rem;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -776,15 +796,15 @@ body.toc-open .toc-backdrop {
 .arrival-prints {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2rem 4rem;
+  gap: 2.5rem 5rem;
   width: 100%;
-  max-width: 46rem;
+  max-width: 48rem;
   justify-items: center;
   align-items: start;
 }
 .print {
   margin: 0 auto;
-  padding: 1.75rem 0;
+  padding: 0;
   max-width: 22rem;
 }
 .print img {
@@ -793,14 +813,14 @@ body.toc-open .toc-backdrop {
   max-width: 100%;
   height: auto;
   background: var(--paper);
-  padding: 0.55rem;
+  padding: 0.45rem;
   box-shadow:
-    0 1px 0 color-mix(in srgb, var(--ink) 6%, transparent),
-    0 10px 28px color-mix(in srgb, var(--ink) 10%, transparent);
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 10px 22px color-mix(in srgb, var(--ink) 7%, transparent);
 }
 .print figcaption {
-  margin-top: 0.9rem;
-  padding: 0 0.55rem;
+  margin-top: 0.95rem;
+  padding: 0 0.2rem;
   color: var(--muted);
   font-size: 0.75rem;
   line-height: 1.65;
@@ -822,13 +842,13 @@ body.toc-open .toc-backdrop {
 .print a:hover { color: var(--accent-deep); }
 
 .arrival-copy {
-  padding: 2.6rem 0 0;
+  padding: 3.4rem 0 0;
   max-width: 36rem;
   width: 100%;
 }
-.arrival-copy .kicker { margin-bottom: 1.2rem; }
-.arrival-copy h1 { margin-bottom: 1.5rem; }
-.arrival-copy .aim { margin-bottom: 2.4rem; }
+.arrival-copy .kicker { margin-bottom: 1.35rem; }
+.arrival-copy h1 { margin-bottom: 1.65rem; }
+.arrival-copy .aim { margin-bottom: 2.6rem; max-width: 34em; }
 .arrival-copy .start { margin-bottom: 0; }
 .arrival-copy .start-more { margin-top: 0.7rem; font-size: 0.95rem; }
 .start .start-more a {
@@ -848,24 +868,24 @@ body.toc-open .toc-backdrop {
 
 @media (max-width: 900px) {
   .arrival {
-    padding: 2rem 1.1rem 2.4rem;
+    padding: 2.4rem 1.1rem 2.6rem;
   }
-  .arrival-prints { gap: 1.2rem 1.6rem; }
+  .arrival-prints { gap: 1.4rem 1.8rem; }
   .print {
     margin: 0 auto;
-    padding: 0.5rem 0 0.25rem;
+    padding: 0;
   }
   .arrival-prints .print img { width: 11.5rem; }
   .arrival-copy {
     max-width: var(--measure);
     width: 100%;
-    padding: 1.4rem 0 0;
+    padding: 2rem 0 0;
   }
 }
 @media (max-width: 560px) {
   .arrival { padding-left: 1.05rem; padding-right: 1.05rem; }
-  .arrival-prints { gap: 0.9rem 1rem; }
+  .arrival-prints { gap: 1rem 1.15rem; }
   .arrival-prints .print img { width: 9.6rem; }
   .arrival-prints .print { max-width: 12rem; }
-  .print figcaption { font-size: 0.68rem; padding: 0 0.15rem; }
+  .print figcaption { font-size: 0.68rem; padding: 0 0.1rem; }
 }
